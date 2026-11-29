@@ -114,4 +114,9 @@ body.sheet-open .help-assistant { display: none; }
   body.has-bottom-bar .help-assistant { bottom: calc(84px + env(safe-area-inset-bottom)); }
   body.has-bottom-bar .saved-notice-region { bottom: calc(150px + env(safe-area-inset-bottom)); }
 }
+
+/* The chat window sits higher above a bottom bar, so it must be shorter to keep its header on screen. */
+@media (max-width: 640px) {
+  body.has-bottom-bar #charles-panel { height: calc(100dvh - 180px - env(safe-area-inset-bottom)); }
+}
 </style>
