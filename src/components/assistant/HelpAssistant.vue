@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { defineAsyncComponent, onBeforeUnmount, onMounted, ref } from 'vue'
-import ButiRobot from './ButiRobot.vue'
+import CharlesRobot from './CharlesRobot.vue'
 
 // The chat window loads only when someone opens it.
 const AssistantPanel = defineAsyncComponent(() => import('./AssistantPanel.vue'))
 
-const NUDGE_KEY = 'butuanspaces_buti_nudged'
+const NUDGE_KEY = 'butuanspaces_charles_nudged'
 
 const open = ref(false)
 const nudge = ref(false)
@@ -57,8 +57,8 @@ onBeforeUnmount(() => {
   <div class="help-assistant">
     <AssistantPanel v-if="open" @close="close" />
 
-    <div v-if="nudge && !open" class="nudge" data-testid="buti-nudge">
-      <span>Hi! I'm Buti 👋 Need help finding your way around?</span>
+    <div v-if="nudge && !open" class="nudge" data-testid="charles-nudge">
+      <span>Hi! I'm Charles 👋 Need help finding your way around?</span>
       <button type="button" aria-label="Dismiss" @click="dismissNudge">×</button>
     </div>
 
@@ -68,14 +68,14 @@ onBeforeUnmount(() => {
       class="launcher"
       :class="{ 'launcher--open': open }"
       :aria-expanded="open"
-      aria-controls="buti-panel"
-      :aria-label="open ? 'Close the help chat' : 'Ask Buti, the help robot'"
-      :title="open ? 'Close the help chat' : 'Need help? Ask Buti'"
-      data-testid="buti-launcher"
+      aria-controls="charles-panel"
+      :aria-label="open ? 'Close the help chat' : 'Ask Charles, the help robot'"
+      :title="open ? 'Close the help chat' : 'Need help? Ask Charles'"
+      data-testid="charles-launcher"
       @click="toggle"
     >
       <span v-if="open" class="launcher__close" aria-hidden="true">×</span>
-      <ButiRobot v-else :size="46" />
+      <CharlesRobot v-else :size="46" />
     </button>
   </div>
 </template>

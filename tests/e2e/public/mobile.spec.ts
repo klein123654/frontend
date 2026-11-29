@@ -9,7 +9,7 @@ import { listing } from '../../fixtures/test-data'
 test.use({ viewport: { width: 375, height: 740 }, hasTouch: true })
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('butuanspaces_buti_nudged', '1'))
+  await page.addInitScript(() => localStorage.setItem('butuanspaces_charles_nudged', '1'))
 })
 
 async function noSidewaysScroll(page: Page) {
@@ -52,7 +52,7 @@ test('property page has a bottom action bar and the help robot sits above it', a
   await expect(bar).toBeVisible()
   await expect(bar).toContainText('₱50,000')
   const barBox = await bar.boundingBox()
-  const robotBox = await page.getByTestId('buti-launcher').boundingBox()
+  const robotBox = await page.getByTestId('charles-launcher').boundingBox()
   expect(robotBox!.y + robotBox!.height).toBeLessThanOrEqual(barBox!.y)
 
   await bar.getByRole('button', { name: 'Inquire now' }).click()

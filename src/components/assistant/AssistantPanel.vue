@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import ButiRobot from './ButiRobot.vue'
+import CharlesRobot from './CharlesRobot.vue'
 import { useAuth } from '@/composables/useAuth'
 import { askAssistant, type AssistantLink, type AssistantTurn } from '@/services/assistantService'
 import { ApiRequestError } from '@/services/api'
@@ -14,7 +14,7 @@ interface ChatMessage extends AssistantTurn {
   local?: boolean
 }
 
-const STORAGE_KEY = 'butuanspaces_buti_chat'
+const STORAGE_KEY = 'butuanspaces_charles_chat'
 const MAX_LENGTH = 1000
 
 const emit = defineEmits<{ close: [] }>()
@@ -24,7 +24,7 @@ const { user } = useAuth()
 const greeting: ChatMessage = {
   role: 'assistant',
   local: true,
-  content: "Hi! I'm Buti, your ButuanSpaces helper 🤖 Ask me anything about finding, saving or listing commercial spaces, or if something on the site confuses you. Pwede ka rin magtanong sa Filipino o Bisaya!",
+  content: "Hi! I'm Charles, your ButuanSpaces helper 🤖 Ask me anything about finding, saving or listing commercial spaces, or if something on the site confuses you. Pwede ka rin magtanong sa Filipino o Bisaya!",
 }
 
 const messages = ref<ChatMessage[]>(restore())
@@ -135,20 +135,20 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onEscape))
 </script>
 
 <template>
-  <section id="buti-panel" class="panel" role="dialog" aria-modal="false" aria-labelledby="buti-title" data-testid="buti-panel">
+  <section id="charles-panel" class="panel" role="dialog" aria-modal="false" aria-labelledby="charles-title" data-testid="charles-panel">
     <header class="panel__header">
-      <span class="panel__avatar"><ButiRobot :size="40" :mood="thinking ? 'thinking' : 'happy'" /></span>
+      <span class="panel__avatar"><CharlesRobot :size="40" :mood="thinking ? 'thinking' : 'happy'" /></span>
       <div class="panel__heading">
-        <h2 id="buti-title">Buti</h2>
+        <h2 id="charles-title">Charles</h2>
         <p>Your ButuanSpaces helper</p>
       </div>
       <button type="button" class="panel__restart" @click="restart">Start over</button>
       <button type="button" class="panel__close" aria-label="Close the help chat" @click="emit('close')">×</button>
     </header>
 
-    <div ref="log" class="panel__log" role="log" aria-live="polite" aria-label="Conversation with Buti">
+    <div ref="log" class="panel__log" role="log" aria-live="polite" aria-label="Conversation with Charles">
       <div v-for="(message, index) in messages" :key="index" class="msg" :class="`msg--${message.role}`">
-        <span v-if="message.role === 'assistant'" class="msg__avatar"><ButiRobot :size="28" /></span>
+        <span v-if="message.role === 'assistant'" class="msg__avatar"><CharlesRobot :size="28" /></span>
         <div class="msg__body">
           <p class="msg__bubble">{{ message.content }}</p>
           <div v-if="message.links?.length" class="msg__links">
@@ -158,9 +158,9 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onEscape))
         </div>
       </div>
 
-      <div v-if="thinking" class="msg msg--assistant" data-testid="buti-thinking">
-        <span class="msg__avatar"><ButiRobot :size="28" mood="thinking" /></span>
-        <p class="msg__bubble msg__typing" aria-label="Buti is typing"><span></span><span></span><span></span></p>
+      <div v-if="thinking" class="msg msg--assistant" data-testid="charles-thinking">
+        <span class="msg__avatar"><CharlesRobot :size="28" mood="thinking" /></span>
+        <p class="msg__bubble msg__typing" aria-label="Charles is typing"><span></span><span></span><span></span></p>
       </div>
 
       <div v-if="messages.length === 1 && !thinking" class="chips" aria-label="Suggested questions">
@@ -169,9 +169,9 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onEscape))
     </div>
 
     <form class="panel__form" @submit.prevent="send()">
-      <label for="buti-input" class="sr-only">Ask Buti a question</label>
+      <label for="charles-input" class="sr-only">Ask Charles a question</label>
       <textarea
-        id="buti-input"
+        id="charles-input"
         ref="input"
         v-model="draft"
         rows="1"
@@ -183,7 +183,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onEscape))
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11.5 21 3l-8.5 18-2.2-7.3L3 11.5Z" fill="currentColor" /></svg>
       </button>
     </form>
-    <p class="panel__disclaimer">Buti is an AI helper and can make mistakes. Never share passwords or payment details in chat.</p>
+    <p class="panel__disclaimer">Charles is an AI helper and can make mistakes. Never share passwords or payment details in chat.</p>
   </section>
 </template>
 

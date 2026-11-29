@@ -4,8 +4,8 @@ import { seedAuthenticatedRole } from '../../helpers/auth'
 import { expectNoAxeViolations } from '../../helpers/accessibility'
 import { waitForRouteReady } from '../../helpers/route-smoke'
 
-const launcher = (page: Page) => page.getByTestId('buti-launcher')
-const panel = (page: Page) => page.getByRole('dialog', { name: 'Buti' })
+const launcher = (page: Page) => page.getByTestId('charles-launcher')
+const panel = (page: Page) => page.getByRole('dialog', { name: 'Charles' })
 
 async function mockAssistant(page: Page, body: unknown, status = 200) {
   const requests: Record<string, unknown>[] = []
@@ -16,7 +16,7 @@ async function mockAssistant(page: Page, body: unknown, status = 200) {
   return requests
 }
 
-test('a visitor asks Buti for help and follows the suggested page link', async ({ page }) => {
+test('a visitor asks Charles for help and follows the suggested page link', async ({ page }) => {
   await installApiMocks(page)
   const requests = await mockAssistant(page, {
     reply: 'Tap the heart on any listing card to save it!',
@@ -28,16 +28,16 @@ test('a visitor asks Buti for help and follows the suggested page link', async (
 
   await launcher(page).click()
   await expect(panel(page)).toBeVisible()
-  await expect(panel(page)).toContainText("Hi! I'm Buti")
-  await expect(page.getByLabel('Ask Buti a question')).toBeFocused()
+  await expect(panel(page)).toContainText("Hi! I'm Charles")
+  await expect(page.getByLabel('Ask Charles a question')).toBeFocused()
   await expectNoAxeViolations(page)
 
   await panel(page).getByRole('button', { name: 'How do I save a property?' }).click()
   await expect(panel(page)).toContainText('Tap the heart on any listing card to save it!')
   expect(requests[0]).toEqual({ messages: [{ role: 'user', content: 'How do I save a property?' }], page: '/properties' })
 
-  await page.getByLabel('Ask Buti a question').fill('Thanks! And where do I find them?')
-  await page.getByLabel('Ask Buti a question').press('Enter')
+  await page.getByLabel('Ask Charles a question').fill('Thanks! And where do I find them?')
+  await page.getByLabel('Ask Charles a question').press('Enter')
   await expect.poll(() => requests.length).toBe(2)
   expect((requests[1].messages as unknown[]).length).toBe(3)
 
@@ -45,27 +45,27 @@ test('a visitor asks Buti for help and follows the suggested page link', async (
   await expect(page).toHaveURL(/\/(buyer\/saved-properties|login)/)
 })
 
-test('Buti shows a written help answer when the AI is unavailable', async ({ page }) => {
+test('Charles shows a written help answer when the AI is unavailable', async ({ page }) => {
   await installApiMocks(page)
   await mockAssistant(page, { reply: 'On the Log In page press Forgot password.', ai_written: false, links: [{ label: 'Reset password', path: '/forgot-password' }] })
   await page.goto('/')
   await waitForRouteReady(page)
   await launcher(page).click()
-  await page.getByLabel('Ask Buti a question').fill('I forgot my password')
+  await page.getByLabel('Ask Charles a question').fill('I forgot my password')
   await panel(page).getByRole('button', { name: 'Send' }).click()
   await expect(panel(page)).toContainText('Forgot password')
   await expect(panel(page)).toContainText('Quick help answer')
   await expect(panel(page).getByRole('link', { name: /reset password/i })).toHaveAttribute('href', '/forgot-password')
 })
 
-test('Buti explains politely when too many questions are sent', async ({ page }) => {
+test('Charles explains politely when too many questions are sent', async ({ page }) => {
   await installApiMocks(page)
   await mockAssistant(page, { message: 'Too Many Attempts.' }, 429)
   await page.goto('/')
   await waitForRouteReady(page)
   await launcher(page).click()
-  await page.getByLabel('Ask Buti a question').fill('hello')
-  await page.getByLabel('Ask Buti a question').press('Enter')
+  await page.getByLabel('Ask Charles a question').fill('hello')
+  await page.getByLabel('Ask Charles a question').press('Enter')
   await expect(panel(page)).toContainText('wait a minute')
 })
 
@@ -75,8 +75,8 @@ test('Escape closes the chat and the conversation survives reopening', async ({ 
   await page.goto('/')
   await waitForRouteReady(page)
   await launcher(page).click()
-  await page.getByLabel('Ask Buti a question').fill('hello')
-  await page.getByLabel('Ask Buti a question').press('Enter')
+  await page.getByLabel('Ask Charles a question').fill('hello')
+  await page.getByLabel('Ask Charles a question').press('Enter')
   await expect(panel(page)).toContainText('Happy to help!')
   await page.keyboard.press('Escape')
   await expect(panel(page)).toHaveCount(0)

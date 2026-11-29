@@ -118,11 +118,10 @@ const navigation = computed<NavigationItem[]>(() => {
 
   return [
     { label: 'Dashboard', path: '/admin/dashboard', icon: 'dashboard' },
-    { label: 'Manage Properties', path: '/admin/properties', icon: 'properties' },
-    { label: 'Manage Users', path: '/admin/users', icon: 'users' },
-    { label: 'Verifications', path: '/admin/verifications', icon: 'verify' },
-    { label: 'Account Applications', path: '/admin/publisher-applications', icon: 'verify' },
-    { label: 'Inquiries', path: '/admin/inquiries', icon: 'inquiries' },
+    { label: 'Property Approvals', path: '/admin/properties', icon: 'properties' },
+    { label: 'User Management', path: '/admin/users', icon: 'users' },
+    { label: 'Broker Verification', path: '/admin/verifications', icon: 'verify' },
+    { label: 'Publisher Applications', path: '/admin/publisher-applications', icon: 'verify' },
     { label: 'Reports', path: '/admin/reports', icon: 'reports' }
   ]
 })

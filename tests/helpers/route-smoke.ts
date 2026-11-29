@@ -50,7 +50,7 @@ export const ROUTES: RouteCase[] = [
   { path: '/admin/users', guard: 'admin', roles: ['admin'], landmark: 'User Management' },
   { path: '/admin/verifications', guard: 'admin', roles: ['admin'], landmark: 'Broker Verification' },
   { path: '/admin/publisher-applications', guard: 'admin', roles: ['admin'], landmark: 'Publisher Applications' },
-  { path: '/admin/inquiries', guard: 'admin', roles: ['admin'], landmark: 'Inquiries Management' },
+  { path: '/admin/inquiries', guard: 'admin', roles: ['admin'], redirectTo: '/admin/dashboard', landmark: 'Dashboard Overview' },
   { path: '/admin/reports', guard: 'admin', roles: ['admin'], landmark: 'Issue Reports' },
   { path: '/account', guard: 'buyer', roles: ['buyer', 'owner', 'broker', 'admin'], landmark: 'Account settings' },
   { path: '/privacy', guard: null, roles: [], landmark: 'Privacy Policy' },

@@ -1,15 +1,13 @@
 import { computed, ref } from 'vue'
-import type { AdminInquiry, AdminListing, BugReport, ManagedUser, VerificationRequest } from '@/data/admin/adminTypes'
-import { updateInquiryStatus } from '@/services/inquiryService'
+import type { AdminListing, BugReport, ManagedUser, VerificationRequest } from '@/data/admin/adminTypes'
 import {
-  fetchAdminInquiries, fetchAdminProperties, fetchAdminReports, fetchAdminSummary,
+  fetchAdminProperties, fetchAdminReports, fetchAdminSummary,
   fetchAdminUsers, fetchAdminVerifications, recordDhsudCheck, resolveAdminImageUrl, reviewBroker, reviewProperty,
   setReportStatus, setUserAccountStatus, unpublishAdminProperty, deleteAdminProperty, deleteUserAccount, type AdminVerificationRecord, type DeleteUserInput } from '@/services/adminService'
 
 const properties = ref<AdminListing[]>([])
 const verifications = ref<VerificationRequest[]>([])
 const users = ref<ManagedUser[]>([])
-const inquiries = ref<AdminInquiry[]>([])
 const reports = ref<BugReport[]>([])
 export const adminSummary = ref<Record<string, number>>({})
 export const adminLoading = ref(false)
@@ -23,16 +21,15 @@ export const adminListings = computed(() => properties.value)
 export const pendingAdminListings = computed(() => properties.value.filter((item) => item.status === 'Pending'))
 export const adminVerifications = computed(() => verifications.value)
 export const adminUsers = computed(() => users.value)
-export const adminInquiries = computed(() => inquiries.value)
 export const adminReports = computed(() => reports.value)
 
 export async function loadAdminWorkspace(): Promise<void> {
   adminLoading.value = true
   adminError.value = ''
   try {
-    const [propertyRows, verificationRows, userRows, inquiryRows, reportRows, summary] = await Promise.all([
+    const [propertyRows, verificationRows, userRows, reportRows, summary] = await Promise.all([
       fetchAdminProperties(), fetchAdminVerifications(), fetchAdminUsers(),
-      fetchAdminInquiries(), fetchAdminReports(), fetchAdminSummary(),
+      fetchAdminReports(), fetchAdminSummary(),
     ])
     properties.value = propertyRows.map((item) => {
       const source = item.broker ? 'Broker' as const : 'Owner' as const
@@ -52,10 +49,6 @@ export async function loadAdminWorkspace(): Promise<void> {
       id: item.id, name: item.name, email: item.email,
       role: roleLabels[item.role] ?? 'Client',
       status: titleCase(item.account_status) as ManagedUser['status'], joinedAt: item.created_at.slice(0, 10),
-    }))
-    inquiries.value = inquiryRows.map((item) => ({
-      id: item.id, name: item.name, email: item.email, subject: item.property?.title ?? 'Property inquiry',
-      message: item.message, createdAt: item.created_at, status: titleCase(item.status) as AdminInquiry['status'],
     }))
     reports.value = reportRows.map((item) => {
       const [rawCategory, ...titleParts] = item.reason.split(':')
@@ -162,12 +155,6 @@ export async function deleteAdminUser(id: number, input: DeleteUserInput): Promi
   return message
 }
 
-export async function setAdminInquiryStatus(id: number, status: 'New' | 'In Progress' | 'Resolved'): Promise<boolean> {
-  try {
-    await updateInquiryStatus(id, status.toLowerCase().replace(' ', '_'))
-    const item = inquiries.value.find((row) => row.id === id); if (item) item.status = status; return true
-  } catch (error) { adminError.value = error instanceof Error ? error.message : 'Unable to update inquiry.'; return false }
-}
 
 export async function setAdminReportStatus(id: number, status: 'New' | 'In Progress' | 'Resolved'): Promise<boolean> {
   try {

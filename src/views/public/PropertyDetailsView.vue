@@ -2,6 +2,7 @@
 import { formatPeso, formatPricePerSqm } from '@/utils/format'
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useAuth } from '@/composables/useAuth'
 import type { Property } from '@/types/property'
 import { fetchPublicProperty } from '@/services/propertyService'
 import { ApiRequestError } from '@/services/api'
@@ -29,7 +30,11 @@ const openStreetMapSearchUrl = computed(() => {
 })
 
 const formatPrice = formatPeso
-const canInquire = computed(() => acceptsInquiries(property.value?.availability))
+const { user } = useAuth()
+/** The signed-in owner or broker looking at their own listing. */
+const isOwnListing = computed(() => Boolean(user.value && property.value?.publisher && property.value.publisher.id === user.value.id))
+const ownListingPath = computed(() => property.value ? `/${user.value?.role === 'broker' ? 'broker/listings' : 'owner/properties'}/${property.value.id}` : '/')
+const canInquire = computed(() => !isOwnListing.value && acceptsInquiries(property.value?.availability))
 const similarListingsLink = computed(() => ({
   path: propertiesPath,
   query: {
@@ -186,7 +191,7 @@ function goToInquiry() {
             information before making a transaction.
           </div>
 
-          <ReportListing :property-id="property.id" class="report-row" />
+          <ReportListing v-if="!isOwnListing" :property-id="property.id" class="report-row" />
         </div>
 
         <aside class="inquiry-sidebar">
@@ -197,7 +202,12 @@ function goToInquiry() {
             :inquiry-target="canInquire ? 'send-inquiry' : undefined"
             class="publisher-card"
           />
-          <div v-if="!canInquire" class="inquiry-panel unavailable-panel" role="status" data-testid="listing-unavailable">
+          <div v-if="isOwnListing" class="inquiry-panel unavailable-panel" data-testid="own-listing">
+            <h2>This is your listing</h2>
+            <p>Buyers send their inquiries here. You'll find them, and can reply, in your workspace.</p>
+            <RouterLink :to="ownListingPath" class="similar-link">Manage this listing →</RouterLink>
+          </div>
+          <div v-else-if="!canInquire" class="inquiry-panel unavailable-panel" role="status" data-testid="listing-unavailable">
             <h2>No longer available</h2>
             <p>
               This property is marked <strong>{{ AVAILABILITY_META[property.availability].label.toLowerCase() }}</strong>,
@@ -225,7 +235,8 @@ function goToInquiry() {
           <strong>{{ formatPrice(property.price) }}</strong>
           <small v-if="property.listingType === 'For Rent'">/ month</small>
         </div>
-        <button v-if="canInquire" type="button" class="mobile-actions__inquire" @click="goToInquiry">Inquire now</button>
+        <RouterLink v-if="isOwnListing" :to="ownListingPath" class="mobile-actions__inquire">Manage listing</RouterLink>
+        <button v-else-if="canInquire" type="button" class="mobile-actions__inquire" @click="goToInquiry">Inquire now</button>
         <RouterLink v-else :to="similarListingsLink" class="mobile-actions__inquire">Similar listings</RouterLink>
       </div>
     </template>

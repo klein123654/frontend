@@ -51,16 +51,6 @@ export interface ManagedUser {
   joinedAt: string
 }
 
-export interface AdminInquiry {
-  id: number
-  name: string
-  email: string
-  subject: string
-  message: string
-  createdAt: string
-  status: CaseState
-}
-
 export interface BugReport {
   id: number
   name: string

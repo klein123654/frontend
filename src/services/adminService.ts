@@ -31,9 +31,6 @@ export interface AdminUserRecord {
 export interface AdminVerificationRecord extends BrokerVerificationRecord {
   broker?: { id: number; name: string; email: string }
 }
-export interface AdminInquiryRecord {
-  id: number; name: string; email: string; message: string; status: string; created_at: string; property?: { title: string }
-}
 export interface AdminReportRecord {
   id: number; reason: string; details: string | null; status: string; reporter_name: string | null; reporter_email: string | null; created_at: string
 }
@@ -59,7 +56,6 @@ export function resolveAdminImageUrl(path: string): string {
 }
 export const fetchAdminUsers = () => list<AdminUserRecord>('admin/users')
 export const fetchAdminVerifications = () => list<AdminVerificationRecord>('admin/verifications')
-export const fetchAdminInquiries = () => list<AdminInquiryRecord>('admin/inquiries')
 export const fetchAdminReports = () => list<AdminReportRecord>('admin/reports')
 export const fetchAdminPublisherApplications = () => list<AdminPublisherApplication>('admin/publisher-applications')
 export const fetchAdminSummary = () => apiRequest<{ data: Record<string, number> }>('admin/dashboard')
