@@ -55,6 +55,11 @@ test('property page has a bottom action bar and the help robot sits above it', a
   const robotBox = await page.getByTestId('charles-launcher').boundingBox()
   expect(robotBox!.y + robotBox!.height).toBeLessThanOrEqual(barBox!.y)
 
+  await page.getByTestId('charles-launcher').click()
+  const chatBox = await page.getByRole('dialog', { name: 'Charles' }).boundingBox()
+  expect(chatBox!.y).toBeGreaterThanOrEqual(0)
+  await page.keyboard.press('Escape')
+
   await bar.getByRole('button', { name: 'Inquire now' }).click()
   await expect(page.locator('#send-inquiry')).toBeInViewport()
   await expectNoAxeViolations(page)
