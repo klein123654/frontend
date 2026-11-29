@@ -9,6 +9,7 @@ import AppFooter from '@/components/layout/AppFooter.vue'
 import ServerWakeNotice from '@/components/common/ServerWakeNotice.vue'
 import AccountNotices from '@/components/common/AccountNotices.vue'
 import SavedNotice from '@/components/common/SavedNotice.vue'
+import HelpAssistant from '@/components/assistant/HelpAssistant.vue'
 
 const route = useRoute()
 const { user } = useAuth()
@@ -36,6 +37,7 @@ const isDashboardRoute = computed(() =>
 
   <ServerWakeNotice />
   <SavedNotice />
+  <HelpAssistant />
 </template>
 
 <style>

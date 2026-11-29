@@ -21,6 +21,11 @@ import { isServerWakingUp } from '@/services/serverStatus'
   max-width: calc(100% - 32px);
 }
 
+/* Stay clear of the help robot button on phones. */
+@media (max-width: 640px) {
+  .server-wake-notice { bottom: 84px; }
+}
+
 .server-wake-notice__message {
   display: flex;
   align-items: center;

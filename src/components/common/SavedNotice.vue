@@ -61,4 +61,9 @@ onBeforeUnmount(() => clearTimeout(timer))
 .saved-notice a { color: #bfdbfe; font-weight: 700; white-space: nowrap; }
 .saved-notice button { border: 0; background: transparent; color: white; font-size: 20px; line-height: 1; cursor: pointer; padding: 4px 6px; }
 .saved-notice--error { background: #991b1b; }
+
+/* Stay clear of the help robot button on phones. */
+@media (max-width: 640px) {
+  .saved-notice-region { bottom: 84px; }
+}
 </style>
