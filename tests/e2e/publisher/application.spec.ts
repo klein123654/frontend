@@ -39,7 +39,7 @@ test('buyer can submit a publisher application', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /request submitted/i })).toBeVisible()
 })
 
-test('developer is no longer an option and owners can give a business name', async ({ page }) => {
+test('owners apply as individuals or representatives only, with no company or developer option', async ({ page }) => {
   let submitted: Record<string, unknown> | null = null
   await installApiMocks(page, 'buyer', {
     'GET my/publisher-application': { scenario: 'success', body: { data: null } },
@@ -52,11 +52,12 @@ test('developer is no longer an option and owners can give a business name', asy
   await page.goto('/publisher/apply')
   await waitForRouteReady(page, 'List a property')
   await expect(page.getByLabel(/account access/i).locator('option')).toHaveText([/property owner/i, /licensed broker/i])
-  await page.getByLabel(/ownership type/i).selectOption('company')
-  await page.getByLabel(/registered business name/i).fill('Agusan Land Development Corp.')
+  await expect(page.getByLabel(/ownership type/i).locator('option')).toHaveText(['Individual owner', 'Authorized representative of the owner'])
+  await expect(page.getByText(/company|developer|business name/i)).toHaveCount(0)
+  await page.getByLabel(/ownership type/i).selectOption('representative')
   await page.getByRole('button', { name: /submit for review/i }).click()
   await expect(page.getByRole('heading', { name: /request submitted/i })).toBeVisible()
-  expect(submitted).toMatchObject({ requested_role: 'owner', ownership_type: 'company', business_name: 'Agusan Land Development Corp.' })
+  expect(submitted).toEqual({ requested_role: 'owner', ownership_type: 'representative' })
 })
 
 test('broker publisher application requires a license and surfaces API validation', async ({ page }) => {

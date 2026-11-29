@@ -196,11 +196,6 @@ test('owner dashboard has no axe violations', async ({ page }) => {
   await expectNoAxeViolations(page)
 })
 
-test('old developer links redirect to the owner workspace', async ({ page }) => {
-  await openWorkspace(page, 'owner', '/developer/properties/103')
-  await expect(page).toHaveURL(/\/owner\/properties\/103$/)
-})
-
 test('owner listings table shows review and availability colours with a legend', async ({ page }) => {
   await openWorkspace(page, 'owner', '/owner/properties')
   const legend = page.getByTestId('listing-status-legend')

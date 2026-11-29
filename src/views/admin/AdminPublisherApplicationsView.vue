@@ -50,6 +50,9 @@ function select(item: AdminPublisherApplication) {
 }
 
 onMounted(load)
+
+const OWNERSHIP_LABELS: Record<string, string> = { individual: 'Individual owner', representative: 'Authorized representative' }
+const ownershipLabel = (value: string | null) => (value ? OWNERSHIP_LABELS[value] ?? value : '—')
 </script>
 
 <template>
@@ -59,13 +62,13 @@ onMounted(load)
     <section class="admin-panel">
       <div class="admin-panel-head"><h2>Account requests</h2><select v-model="filter" aria-label="Filter publisher applications"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All</option></select></div>
       <div class="admin-table-wrap"><table><thead><tr><th>Applicant</th><th>Requested access</th><th>Details</th><th>Submitted</th><th>Status</th><th></th></tr></thead><tbody>
-        <tr v-for="item in rows" :key="item.id"><td><strong>{{ item.applicant.name }}</strong><small>{{ item.applicant.email }}</small></td><td>{{ item.requested_role }}</td><td>{{ item.requested_role === 'broker' ? [item.license_number, item.firm_name].filter(Boolean).join(' · ') : (item.business_name || item.ownership_type || '—') }}</td><td>{{ item.created_at.slice(0, 10) }}</td><td>{{ item.status }}</td><td><button class="admin-button-secondary" type="button" @click="select(item)">Review</button></td></tr>
+        <tr v-for="item in rows" :key="item.id"><td><strong>{{ item.applicant.name }}</strong><small>{{ item.applicant.email }}</small></td><td>{{ item.requested_role }}</td><td>{{ item.requested_role === 'broker' ? [item.license_number, item.firm_name].filter(Boolean).join(' · ') : ownershipLabel(item.ownership_type) }}</td><td>{{ item.created_at.slice(0, 10) }}</td><td>{{ item.status }}</td><td><button class="admin-button-secondary" type="button" @click="select(item)">Review</button></td></tr>
       </tbody></table></div>
       <div v-if="!rows.length" class="admin-empty">No account requests in this view.</div>
     </section>
     <section v-if="selected" class="admin-panel review-panel" aria-label="Selected publisher application">
       <div class="admin-panel-head"><h2>Review {{ selected.requested_role }} request</h2><button class="admin-button-secondary" type="button" @click="selectedId = null">Close</button></div>
-      <div class="details"><p><strong>Applicant:</strong> {{ selected.applicant.name }} ({{ selected.applicant.email }})</p><p><strong>Requested access:</strong> {{ selected.requested_role }}</p><p v-if="selected.ownership_type"><strong>Ownership type:</strong> {{ selected.ownership_type }}</p><p v-if="selected.business_name"><strong>Business:</strong> {{ selected.business_name }}</p><BrokerCredentialDetails v-if="selected.requested_role === 'broker'" :record="selected" /><p v-if="selected.requested_role === 'broker'" class="dhsud-hint">Check the PRC license and the DHSUD registration before approving. Approving records today as the DHSUD check date.</p><p v-if="selected.review_notes"><strong>Review note:</strong> {{ selected.review_notes }}</p></div>
+      <div class="details"><p><strong>Applicant:</strong> {{ selected.applicant.name }} ({{ selected.applicant.email }})</p><p><strong>Requested access:</strong> {{ selected.requested_role }}</p><p v-if="selected.ownership_type"><strong>Ownership type:</strong> {{ ownershipLabel(selected.ownership_type) }}</p><BrokerCredentialDetails v-if="selected.requested_role === 'broker'" :record="selected" /><p v-if="selected.requested_role === 'broker'" class="dhsud-hint">Check the PRC license and the DHSUD registration before approving. Approving records today as the DHSUD check date.</p><p v-if="selected.review_notes"><strong>Review note:</strong> {{ selected.review_notes }}</p></div>
       <template v-if="selected.status === 'pending'"><label for="review-note">Review note <span>(required to reject)</span></label><textarea id="review-note" v-model="note" rows="3"></textarea><div class="actions"><button class="approve" type="button" :disabled="busy" @click="decide('approved')">Approve and enable workspace</button><button class="reject" type="button" :disabled="busy" @click="decide('rejected')">Reject request</button></div></template>
       <p v-else>This request has already been reviewed.</p>
       <p v-if="feedback" role="status" class="feedback">{{ feedback }}</p>

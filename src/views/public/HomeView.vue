@@ -33,7 +33,7 @@ const categories: Array<{
   { name: 'Office Spaces', description: 'Workspaces for growing teams', icon: Building },
   { name: 'Retail Spaces', description: 'Storefronts and customer-facing units', icon: Store },
   { name: 'Warehouses', description: 'Storage and distribution space', icon: Factory },
-  { name: 'Commercial Lots', description: 'Sites for your next development', icon: Building2 },
+  { name: 'Commercial Lots', description: 'Land for building or expanding a business', icon: Building2 },
 ]
 
 const transactionTypes = ['All Listings', 'For Sale', 'For Rent', 'For Lease'] as const
@@ -93,7 +93,7 @@ function formatPrice(price: number, listingType: ListingType): string {
         <div class="hero-copy">
           <span class="eyebrow">BUTUAN CITY · COMMERCIAL PROPERTY</span>
           <h1 id="home-title">Make room for<br />what your business does next.</h1>
-          <p>Find offices, retail units, warehouses, and development sites from local owners and brokers.</p>
+          <p>Find offices, retail units, warehouses, and commercial lots from local owners and brokers.</p>
         </div>
 
         <form class="search-panel" @submit.prevent="searchProperties">

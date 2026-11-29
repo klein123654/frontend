@@ -166,8 +166,6 @@ const router = createRouter({
       component: PublisherSettingsView,
     },
 
-    // The Developer role was merged into Owner; keep old links working.
-    { path: '/developer/:rest(.*)*', redirect: (to) => `/owner/${([] as string[]).concat(to.params.rest ?? []).join('/') || 'dashboard'}` },
 
     // BROKER WORKSPACE ROUTES
     {

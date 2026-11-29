@@ -8,7 +8,6 @@ export interface PublisherApplication extends BrokerCredentialRecord {
   id: number
   requested_role: PublisherRole
   ownership_type: string | null
-  business_name: string | null
   status: PublisherApplicationStatus
   review_notes: string | null
   created_at: string
@@ -17,7 +16,6 @@ export interface PublisherApplication extends BrokerCredentialRecord {
 export interface PublisherApplicationInput extends Partial<BrokerCredentialRecord> {
   requested_role: PublisherRole
   ownership_type?: string
-  business_name?: string | null
 }
 
 export function fetchPublisherApplication() {

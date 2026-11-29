@@ -92,8 +92,7 @@ export const verification = {
 export const application = {
   id: 401,
   requested_role: 'owner' as const,
-  ownership_type: 'Individual owner',
-  business_name: null,
+  ownership_type: 'individual',
   license_number: null,
   prc_valid_until: null,
   dhsud_registration_number: null,
