@@ -4,6 +4,7 @@ import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Tag from 'primevue/tag'
 import { Eye, MessageSquare, UserRound } from '@lucide/vue'
+import { useMediaQuery } from '@/composables/useMediaQuery'
 import {
   aiPrioritySeverity as getAiPrioritySeverity,
   inquiryStatusSeverity as getSeverity,
@@ -16,6 +17,8 @@ defineProps<{
   workspaceBase: string
 }>()
 
+const isPhone = useMediaQuery('(max-width: 650px)')
+
 const emit = defineEmits<{
   view: [inquiry: OwnerInquiry]
   'clear-filters': []
@@ -23,7 +26,35 @@ const emit = defineEmits<{
 </script>
 
 <template>
+  <ul v-if="isPhone" class="inquiry-cards" aria-label="Inquiries">
+    <li v-for="data in inquiries" :key="data.id" class="inquiry-card">
+      <div class="inquirer-cell">
+        <div class="avatar"><UserRound :size="19" /></div>
+        <div class="inquirer-info">
+          <strong>{{ data.customerName }}</strong>
+          <span>{{ data.customerEmail }}</span>
+        </div>
+      </div>
+      <RouterLink :to="`${workspaceBase}/properties/${data.propertyId}`" class="property-link">{{ propertyTitle(data.propertyId) }}</RouterLink>
+      <p class="inquiry-card__subject">{{ data.subject }}</p>
+      <div class="inquiry-card__tags">
+        <Tag :value="data.status" :severity="getSeverity(data.status)" rounded />
+        <Tag :value="data.aiPriority" :severity="getAiPrioritySeverity(data.aiPriority)" rounded />
+        <span class="inquiry-card__date">{{ data.dateReceived }}</span>
+      </div>
+      <button type="button" class="view-button inquiry-card__view" :aria-label="`View inquiry from ${data.customerName}`" @click="emit('view', data)">
+        <Eye :size="17" /> View inquiry
+      </button>
+    </li>
+    <li v-if="!inquiries.length" class="empty-state">
+      <MessageSquare :size="34" />
+      <h3>No inquiries found</h3>
+      <p>Try changing your search or status filter.</p>
+      <button type="button" class="secondary-button" @click="emit('clear-filters')">Clear Filters</button>
+    </li>
+  </ul>
   <DataTable
+    v-else
     :value="inquiries"
     data-key="id"
     paginator
@@ -157,6 +188,13 @@ const emit = defineEmits<{
 </template>
 
 <style scoped>
+.inquiry-cards { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.inquiry-card { display: grid; gap: 10px; padding: 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff; }
+.inquiry-card__subject { margin: 0; color: #334155; font-size: 14px; line-height: 1.5; }
+.inquiry-card__tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.inquiry-card__date { margin-left: auto; color: #5e6d82; font-size: 13px; }
+.inquiry-card__view { justify-content: center; min-height: 44px; width: 100%; font-size: 14px; }
+
 .inquiries-table {
   width: 100%;
 }

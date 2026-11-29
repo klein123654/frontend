@@ -10,6 +10,7 @@ import InquiryConversationPanel from '@/components/inquiries/InquiryConversation
 import { RouterLink } from 'vue-router'
 import { Inbox, Eye, Search } from '@lucide/vue'
 import AppSidebar from '@/components/layout/AppSidebar.vue'
+import { useMediaQuery } from '@/composables/useMediaQuery'
 import {
   allBrokerInquiries,
   updateBrokerInquiryStatus,
@@ -18,6 +19,7 @@ import {
 import { allBrokerListings, loadBrokerListings } from '@/stores/brokerListings'
 import type { BrokerInquiry, BrokerInquiryStatus } from '@/data/broker/brokerInquiries'
 
+const isPhone = useMediaQuery('(max-width: 650px)')
 const search = ref('')
 const status = ref<BrokerInquiryStatus | null>(null)
 const showDetails = ref(false)
@@ -110,7 +112,22 @@ function aiPrioritySeverity(priority: BrokerInquiry['aiPriority']) {
             Reset
           </button>
         </div>
+        <ul v-if="isPhone" class="inquiry-cards" aria-label="Inquiries">
+          <li v-for="data in filtered" :key="data.id" class="inquiry-card">
+            <strong class="inquiry-card__name">{{ data.customerName }}</strong>
+            <RouterLink :to="`/broker/listings/${data.listingId}`">{{ listingTitle(data.listingId) }}</RouterLink>
+            <p class="inquiry-card__subject">{{ data.subject }}</p>
+            <div class="inquiry-card__tags">
+              <Tag :value="data.status" :severity="severity(data.status)" rounded />
+              <Tag :value="data.aiPriority" :severity="aiPrioritySeverity(data.aiPriority)" rounded />
+              <span class="inquiry-card__date">{{ data.dateReceived }}</span>
+            </div>
+            <button class="view inquiry-card__view" type="button" @click="open(data)"><Eye :size="16" /> View inquiry</button>
+          </li>
+          <li v-if="!filtered.length" class="empty"><Inbox :size="37" /><h3>No Inquiries Yet</h3><p>No customer inquiries have been received.</p></li>
+        </ul>
         <DataTable
+          v-else
           :value="filtered"
           data-key="id"
           paginator
@@ -362,4 +379,12 @@ p {
     flex: 1;
   }
 }
+.inquiry-cards { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.inquiry-card { display: grid; gap: 8px; padding: 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff; }
+.inquiry-card__name { color: #142d4e; font-size: 15px; }
+.inquiry-card a { color: #1d4ed8; font-size: 14px; font-weight: 600; }
+.inquiry-card__subject { margin: 0; color: #334155; font-size: 14px; line-height: 1.5; }
+.inquiry-card__tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.inquiry-card__date { margin-left: auto; color: #5e6d82; font-size: 13px; }
+.inquiry-card__view { justify-content: center; min-height: 44px; width: 100%; font-size: 14px; }
 </style>

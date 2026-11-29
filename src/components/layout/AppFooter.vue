@@ -95,5 +95,8 @@ a:hover { color: white; }
 
 @media (max-width: 650px) {
   .footer-container { grid-template-columns: 1fr; gap: 20px; }
+  a { display: flex; align-items: center; min-height: 44px; margin-bottom: 0; font-size: 15px; }
+  .legal-links a { min-height: 44px; font-size: 14px; }
+  .copyright { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
 </style>

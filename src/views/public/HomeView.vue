@@ -730,4 +730,30 @@ function formatPrice(price: number, listingType: ListingType): string {
   .steps-row { grid-template-columns: 1fr; gap: 10px; }
   .how-section { padding-block: 36px 45px; }
 }
+
+/* Phones: readable text and full-size tap targets. */
+@media (max-width: 650px) {
+  .eyebrow { font-size: 12px; }
+  .hero-copy > p { font-size: 15px; line-height: 1.55; }
+  .transaction-tabs button { min-height: 44px; font-size: 14px; }
+  .search-input-wrap { min-height: 48px; }
+  .search-controls select { min-height: 48px; }
+  .search-button { min-width: 48px; min-height: 48px; }
+  .category-list { grid-template-columns: 1fr; gap: 8px; }
+  .category-link { min-height: 64px; padding: 12px 14px; gap: 12px; }
+  .category-icon { width: 40px; height: 40px; flex-basis: 40px; }
+  .category-copy strong { font-size: 15px; }
+  .category-copy small { font-size: 13px; }
+  .category-arrow { display: block; }
+  .inventory-count { font-size: 13px; }
+  .section-action a, .text-link { min-height: 44px; font-size: 14px; }
+  .featured-label { font-size: 11px; }
+  .property-type { font-size: 12px; }
+  .featured-location { font-size: 13px; }
+  .featured-description { font-size: 14px; }
+  .featured-bottom span { font-size: 13px; }
+  .featured-cta { min-height: 44px; font-size: 14px; }
+  .step-index { font-size: 12px; }
+  .hero-caption { font-size: 11px; }
+}
 </style>

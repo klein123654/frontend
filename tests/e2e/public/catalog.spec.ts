@@ -45,6 +45,7 @@ test('visitor can filter property listings and reset filters', async ({ page }) 
   })
   const properties = new PropertiesPage(page)
   await properties.open('/properties')
+  await properties.showFilters()
   await properties.searchInput.fill('Riverside')
   await properties.propertyType.selectOption({ label: 'Office Spaces' }).catch(async () => {
     await properties.propertyType.click()

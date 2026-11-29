@@ -84,7 +84,7 @@ onBeforeUnmount(() => {
 .help-assistant {
   position: fixed;
   right: 20px;
-  bottom: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
   z-index: 1150;
   display: flex;
   flex-direction: column;
@@ -134,7 +134,7 @@ onBeforeUnmount(() => {
 @keyframes nudge-in { from { opacity: 0; transform: translateY(8px); } }
 
 @media (max-width: 640px) {
-  .help-assistant { right: 14px; bottom: 14px; }
+  .help-assistant { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); }
   .launcher { width: 56px; height: 56px; }
 }
 

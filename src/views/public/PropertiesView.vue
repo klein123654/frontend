@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useProperties } from '@/composables/useProperties'
 import AiSearchBar from '@/components/property/AiSearchBar.vue'
@@ -89,6 +89,38 @@ const priceRangeError = computed(() =>
 )
 
 const resultsHeading = ref<HTMLElement | null>(null)
+
+// On phones the filters open as a bottom sheet so results come first.
+const filtersOpen = ref(false)
+const filtersPanel = ref<HTMLElement | null>(null)
+const activeFilterCount = computed(() =>
+  [
+    search.value.trim() !== '',
+    propertyType.value !== ALL_TYPES,
+    listingType.value !== ALL_LISTINGS,
+    availability.value !== '',
+    barangay.value !== '',
+    minPrice.value !== null || maxPrice.value !== null,
+  ].filter(Boolean).length + selectedTags.value.length,
+)
+
+function openFilters() {
+  filtersOpen.value = true
+  void nextTick(() => filtersPanel.value?.querySelector<HTMLElement>('.filters-close')?.focus())
+}
+
+function closeFilters() {
+  filtersOpen.value = false
+  void nextTick(() => document.querySelector<HTMLElement>('.filters-toggle')?.focus())
+}
+
+function onFiltersKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && filtersOpen.value) closeFilters()
+}
+
+watch(filtersOpen, (open) => {
+  document.body.classList.toggle('sheet-open', open)
+})
 let debounceTimer: ReturnType<typeof setTimeout> | undefined
 
 function currentFormState(page: number): PropertyBrowseState {
@@ -188,6 +220,7 @@ function parsePriceInput(event: Event): number | null {
 
 onBeforeUnmount(() => {
   if (debounceTimer) clearTimeout(debounceTimer)
+  document.body.classList.remove('sheet-open')
 })
 </script>
 
@@ -206,10 +239,18 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="container content">
-      <aside class="filters">
+      <div v-if="filtersOpen" class="filters-backdrop" aria-hidden="true" @click="closeFilters"></div>
+      <aside
+        ref="filtersPanel"
+        class="filters"
+        :class="{ 'filters--open': filtersOpen }"
+        aria-labelledby="filters-title"
+        @keydown="onFiltersKeydown"
+      >
         <div class="filter-heading">
-          <h2>Filters</h2>
-          <button type="button" @click="resetFilters">Reset</button>
+          <h2 id="filters-title">Filters</h2>
+          <button type="button" class="filters-reset" @click="resetFilters">Reset</button>
+          <button type="button" class="filters-close" aria-label="Close filters" @click="closeFilters">×</button>
         </div>
 
         <label for="property-search">Search</label>
@@ -298,6 +339,12 @@ onBeforeUnmount(() => {
             </button>
           </div>
         </fieldset>
+
+        <div class="filters-footer">
+          <button type="button" class="filters-apply" @click="closeFilters">
+            Show {{ total }} {{ total === 1 ? 'property' : 'properties' }}
+          </button>
+        </div>
       </aside>
 
       <section class="results">
@@ -306,6 +353,10 @@ onBeforeUnmount(() => {
             <h2>Available Spaces</h2>
             <span>{{ total }} {{ total === 1 ? 'property' : 'properties' }}</span>
           </div>
+          <button type="button" class="filters-toggle" :aria-expanded="filtersOpen" @click="openFilters">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none" /></svg>
+            Filters<span v-if="activeFilterCount" class="filters-count">{{ activeFilterCount }}</span>
+          </button>
           <div class="view-toggle" role="group" aria-label="Show results as">
             <button type="button" :aria-pressed="resultsView === 'grid'" @click="resultsView = 'grid'">Grid</button>
             <button type="button" :aria-pressed="resultsView === 'map'" @click="resultsView = 'map'">Map</button>
@@ -591,12 +642,139 @@ input, select {
 .property-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
 .empty { text-align: center; padding: 60px 12px; color: #5e6d82; }
 
+/* Shown only when the filters become a bottom sheet. */
+.filters-toggle, .filters-close, .filters-footer, .filters-backdrop { display: none; }
+
 @media (max-width: 900px) {
-  .content { grid-template-columns: 1fr; }
+  .content { grid-template-columns: 1fr; padding-top: 20px; }
+
+  .filters {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1300;
+    max-height: 88dvh;
+    overflow-y: auto;
+    padding: 0 20px calc(16px + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 20px 20px 0 0;
+    background: #ffffff;
+    box-shadow: 0 -12px 40px #0f172a40;
+    transform: translateY(105%);
+    visibility: hidden;
+    transition: transform .25s ease, visibility 0s linear .25s;
+  }
+
+  .filters--open {
+    transform: translateY(0);
+    visibility: visible;
+    transition: transform .25s ease;
+  }
+
+  .filter-heading {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0 -20px;
+    padding: 14px 12px 12px 20px;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .filter-heading h2 { margin: 0; flex: 1; }
+  .filters-reset { min-height: 44px; padding: 0 10px; font: inherit; font-weight: 600; }
+
+  .filters-close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .filters-footer {
+    display: block;
+    position: sticky;
+    bottom: calc(-16px - env(safe-area-inset-bottom));
+    margin: 20px -20px calc(-16px - env(safe-area-inset-bottom));
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .filters-apply {
+    width: 100%;
+    min-height: 48px;
+    border: 0;
+    border-radius: 10px;
+    background: #142d4e;
+    color: #ffffff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .filters-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1290;
+    background: #0f172a66;
+  }
+
+  .filters-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #142d4e;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #142d4e;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .filters-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 11px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 12px;
+  }
+
+  .results-heading { gap: 10px; }
+  .results-heading > div:first-child { flex-basis: 100%; }
+  .view-toggle { margin-left: 0; }
+  .view-toggle button { min-height: 44px; padding: 0 16px; }
+  .sort-control { margin-left: auto; }
+  .sort-control label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .sort-control select { min-height: 44px; }
+  .tag-chip { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+  .back { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
 }
 
 @media (max-width: 600px) {
   .property-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filters, .filters--open { transition: none; }
 }
 
 .status-message {
