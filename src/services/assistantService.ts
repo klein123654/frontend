@@ -17,7 +17,7 @@ export interface AssistantReply {
   links: AssistantLink[]
 }
 
-/** Ask Buti, the help robot. Sends at most the last 12 turns. */
+/** Ask Charles, the help robot. Sends at most the last 12 turns. */
 export function askAssistant(messages: AssistantTurn[], page: string): Promise<AssistantReply> {
   return apiRequest<AssistantReply>('assistant/chat', {
     method: 'POST',

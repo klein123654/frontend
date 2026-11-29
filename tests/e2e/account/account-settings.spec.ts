@@ -77,7 +77,7 @@ test.describe('account settings', () => {
     await page.goto('/account')
     await waitForRouteReady(page, 'Account settings')
 
-    await expect(page.getByRole('link', { name: 'Manage Users' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'User Management' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Delete account' })).toHaveCount(0)
   })
 

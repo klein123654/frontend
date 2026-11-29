@@ -58,16 +58,18 @@ import { LEGAL_LAST_UPDATED } from '@/data/legal'
     <h2>AI features</h2>
     <p>
       Some features use an AI service (DeepSeek) to help: drafting listing descriptions, suggesting listing tags,
-      summarising and prioritising inquiry messages for publishers, answering plain-language property searches, and writing
-      market summaries from listing statistics. For these, the relevant text (for example, an inquiry message or search
-      query) is sent to the AI provider for processing. Avoid putting sensitive personal information in messages.
+      summarising and prioritising inquiry messages for publishers, suggesting replies, checking messages for payment scams,
+      answering plain-language property searches, writing market and dashboard summaries from statistics, and answering
+      questions in the help chat with Charles. For these, the relevant text (for example, an inquiry message, a search query
+      or a question to Charles) is sent to the AI provider for processing. Help chat conversations are kept only in your
+      browser for the current session and are not saved by ButuanSpaces. Avoid putting sensitive personal information in messages.
     </p>
 
     <h2>Who can see your information</h2>
     <ul>
       <li><strong>Everyone:</strong> published listings, and a publisher's name, verification status and the contact details they chose to make public.</li>
       <li><strong>The publisher you contact:</strong> the details and messages in your inquiry.</li>
-      <li><strong>ButuanSpaces administrators:</strong> account, listing, inquiry and report records, to moderate the directory and handle reports.</li>
+      <li><strong>ButuanSpaces administrators:</strong> account, listing and report records, to moderate the directory and handle reports. Administrators cannot read your inquiries or conversations; only you and the publisher of the listing can see them. They only see how many inquiries the site receives.</li>
       <li>
         <strong>Service providers that run the site for us:</strong> website and server hosting (Cloudflare, Render), database and
         photo storage (Supabase), email delivery (Brevo), the AI provider above, and Google if you use Google sign-in. They process

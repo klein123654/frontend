@@ -4,12 +4,11 @@ import { installApiMocks } from '../../helpers/api-mocks'
 import { seedAuthenticatedRole } from '../../helpers/auth'
 import { waitForRouteReady } from '../../helpers/route-smoke'
 import { expectNoAxeViolations } from '../../helpers/accessibility'
-import { application, inquiry, listing, pendingListing, report, users, verification } from '../../fixtures/test-data'
+import { application, listing, pendingListing, report, users, verification } from '../../fixtures/test-data'
 import { AdminPropertiesPage } from '../../pages/admin-properties.page'
 import { AdminUsersPage } from '../../pages/admin-users.page'
 import { AdminVerificationsPage } from '../../pages/admin-verifications.page'
 import { AdminPublisherApplicationsPage } from '../../pages/admin-publisher-applications.page'
-import { AdminInquiriesPage } from '../../pages/admin-inquiries.page'
 import { AdminReportsPage } from '../../pages/admin-reports.page'
 
 async function openAdmin(page: import('@playwright/test').Page, path: string, overrides: ApiOverrides = {}) {
@@ -155,20 +154,13 @@ test('admin requires a note to reject a publisher application', async ({ page })
   await expect(page.getByRole('status')).toContainText(/application rejected/i)
 })
 
-test('admin can inspect and update an inquiry status', async ({ page }) => {
-  let actualEndpoint = ''
-  await openAdmin(page, '/admin/inquiries')
-  await page.route(`**/api/inquiries/${inquiry.id}`, async (route) => {
-    actualEndpoint = new URL(route.request().url()).pathname
-    await route.fulfill({ json: { data: { ...inquiry, status: 'resolved' } } })
-  })
-  const queue = new AdminInquiriesPage(page)
-  await queue.searchInput.fill(users.buyer.name)
-  await queue.statusFilter.selectOption('In Progress')
-  await queue.openInquiry(inquiry.id)
-  await page.getByRole('region', { name: 'Selected admin inquiry' }).getByLabel('Inquiry Status', { exact: true }).selectOption('Resolved')
-  await expect(page.getByRole('status')).toContainText(/status saved/i)
-  expect(actualEndpoint).toBe(`/api/inquiries/${inquiry.id}`)
+test('admins have no access to private inquiries', async ({ page }) => {
+  await openAdmin(page, '/admin/dashboard')
+  const nav = page.getByRole('navigation', { name: 'Dashboard navigation' })
+  await expect(nav.getByRole('link', { name: 'Reports' })).toBeVisible()
+  await expect(nav.getByRole('link', { name: /inquir/i })).toHaveCount(0)
+  await page.goto('/admin/inquiries')
+  await expect(page).toHaveURL(/\/admin\/dashboard$/)
 })
 
 test('admin can inspect and resolve an issue report', async ({ page }) => {

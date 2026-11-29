@@ -3,7 +3,7 @@ import { installApiMocks } from '../../helpers/api-mocks'
 import { seedAuthenticatedRole } from '../../helpers/auth'
 import { expectNoAxeViolations } from '../../helpers/accessibility'
 import { waitForRouteReady } from '../../helpers/route-smoke'
-import { listing } from '../../fixtures/test-data'
+import { brokeredPublicListing, listing } from '../../fixtures/test-data'
 import { PropertyDetailsPage } from '../../pages/property-details.page'
 
 test('visitor can open a property detail page', async ({ page }) => {
@@ -76,4 +76,16 @@ test('property detail page has no axe violations', async ({ page }) => {
   await installApiMocks(page)
   await page.goto(`/properties/${listing.id}`)
   await expectNoAxeViolations(page)
+})
+test('a publisher viewing their own listing gets a manage link instead of the inquiry form', async ({ page }) => {
+  await installApiMocks(page, 'broker', {
+    [`GET properties/${brokeredPublicListing.id}`]: { scenario: 'success', body: { data: brokeredPublicListing } },
+  })
+  await seedAuthenticatedRole(page, 'broker')
+  await page.goto(`/properties/${brokeredPublicListing.id}`)
+  await waitForRouteReady(page)
+  await expect(page.getByTestId('own-listing')).toContainText('This is your listing')
+  await expect(page.getByTestId('own-listing').getByRole('link', { name: /manage this listing/i })).toHaveAttribute('href', `/broker/listings/${brokeredPublicListing.id}`)
+  await expect(page.locator('#inquiry-message')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /report this listing/i })).toHaveCount(0)
 })

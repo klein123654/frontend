@@ -84,7 +84,6 @@ export function defaultApiResponse(path: string, method: string, role?: AppRole)
     const deleted = Object.values(users).find((user) => key === `DELETE admin/users/${user.id}`)
     return { message: `The account for ${deleted?.name ?? 'this user'} was deleted.` }
   }
-  if (key === 'GET admin/inquiries') return { data: [inquiry] }
   if (key === 'GET admin/reports') return { data: [report] }
   if (key === 'GET admin/publisher-applications') return { data: [application] }
   if (key === 'GET admin/dashboard') return { data: { properties: 2, pending_properties: 1, users: 5, inquiries: 1, reports: 1 } }

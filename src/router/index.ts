@@ -34,7 +34,6 @@ const AdminDashboardView = () => import('@/views/admin/AdminDashboardView.vue')
 const AdminPropertiesView = () => import('@/views/admin/AdminPropertiesView.vue')
 const AdminUsersView = () => import('@/views/admin/AdminUsersView.vue')
 const AdminVerificationsView = () => import('@/views/admin/AdminVerificationsView.vue')
-const AdminInquiriesView = () => import('@/views/admin/AdminInquiriesView.vue')
 const AdminReportsView = () => import('@/views/admin/AdminReportsView.vue')
 const AdminPublisherApplicationsView = () => import('@/views/admin/AdminPublisherApplicationsView.vue')
 const NotFoundView = () => import('@/views/public/NotFoundView.vue')
@@ -232,11 +231,8 @@ const router = createRouter({
       name: 'admin-publisher-applications',
       component: AdminPublisherApplicationsView,
     },
-    {
-      path: '/admin/inquiries',
-      name: 'admin-inquiries',
-      component: AdminInquiriesView,
-    },
+    // Administrators do not read private inquiries; old links go to the dashboard.
+    { path: '/admin/inquiries', redirect: '/admin/dashboard' },
     {
       path: '/admin/reports',
       name: 'admin-reports',
