@@ -87,13 +87,19 @@ async function send(text = draft.value) {
     messages.value.push({ role: 'assistant', content: response.reply, links: response.links, fallback: !response.ai_written })
   } catch (cause) {
     const tooMany = cause instanceof ApiRequestError && cause.status === 429
+    const guestLimit = cause instanceof ApiRequestError && cause.status === 429 && cause.type === 'guest_limit'
+    const back = encodeURIComponent(route.fullPath)
     messages.value.push({
       role: 'assistant',
       local: true,
-      content: tooMany
-        ? "Whoa, that's a lot of questions at once! Please wait a minute and ask me again."
-        : "Oops, I couldn't reach the server just now. Please check your connection and try again. If the site isn't working, you can use Report an Issue.",
-      links: tooMany ? [] : [{ label: 'Report an issue', path: '/report-issue' }],
+      content: guestLimit
+        ? "You've reached today's chat limit for visitors. Sign in or create a free account and I can keep helping you!"
+        : tooMany
+          ? "Whoa, that's a lot of questions at once! Please wait a minute and ask me again."
+          : "Oops, I couldn't reach the server just now. Please check your connection and try again. If the site isn't working, you can use Report an Issue.",
+      links: guestLimit
+        ? [{ label: 'Log in', path: `/login?redirect=${back}` }, { label: 'Create an account', path: `/register?redirect=${back}` }]
+        : tooMany ? [] : [{ label: 'Report an issue', path: '/report-issue' }],
     })
   } finally {
     thinking.value = false
