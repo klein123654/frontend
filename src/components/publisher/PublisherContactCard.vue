@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { Mail, MessageCircle, Phone } from '@lucide/vue'
+import { Mail, MessageCircle, Phone, Send } from '@lucide/vue'
 import VerifiedBadge from './VerifiedBadge.vue'
 import BrokerCredentialsSummary from './BrokerCredentialsSummary.vue'
 import type { Publisher } from '@/types/property'
@@ -9,7 +9,17 @@ import type { Publisher } from '@/types/property'
 const props = defineProps<{
   publisher: Publisher
   propertyTitle: string
+  /** id of the inquiry form on the page; when set, "Send an inquiry" is the main action. */
+  inquiryTarget?: string
 }>()
+
+function goToInquiry() {
+  if (!props.inquiryTarget) return
+  const target = document.getElementById(props.inquiryTarget)
+  if (!target) return
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  target.querySelector<HTMLElement>('input, textarea, a, button')?.focus({ preventScroll: true })
+}
 
 const hasDirectContact = computed(() =>
   Object.values(props.publisher.contact).some(Boolean),
@@ -36,8 +46,15 @@ const emailLink = computed(() => {
       Listed directly by the owner. No broker is involved.
     </p>
 
-    <div v-if="hasDirectContact" class="contact-card__actions">
-      <a v-if="publisher.contact.phone" :href="`tel:${publisher.contact.phone}`" class="contact-card__button contact-card__button--primary">
+    <button v-if="inquiryTarget" type="button" class="contact-card__button contact-card__button--primary contact-card__inquire" @click="goToInquiry">
+      <Send :size="17" aria-hidden="true" />
+      Send an inquiry
+    </button>
+    <p v-if="inquiryTarget" class="contact-card__hint">Inquiries are kept in your account so you can follow up.</p>
+
+    <p v-if="hasDirectContact && inquiryTarget" class="contact-card__or">Or contact directly</p>
+    <div v-if="hasDirectContact" class="contact-card__actions" :class="{ 'contact-card__actions--secondary': inquiryTarget }">
+      <a v-if="publisher.contact.phone" :href="`tel:${publisher.contact.phone}`" class="contact-card__button" :class="{ 'contact-card__button--primary': !inquiryTarget }">
         <Phone :size="17" aria-hidden="true" />
         Call {{ publisher.contact.phone }}
       </a>
@@ -54,7 +71,7 @@ const emailLink = computed(() => {
         Email
       </a>
     </div>
-    <p v-else class="contact-card__note">
+    <p v-else-if="!inquiryTarget" class="contact-card__note">
       This publisher hasn’t added direct contact details. Send a message with the form below.
     </p>
 
@@ -131,6 +148,41 @@ h2 {
 .contact-card__button--primary:hover {
   background: #1e40af;
   color: #ffffff;
+}
+
+.contact-card__inquire {
+  width: 100%;
+  margin-top: 4px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.contact-card__hint {
+  margin: 0;
+  color: #475569;
+  font-size: 13px;
+}
+
+.contact-card__or {
+  margin: 6px 0 0;
+  color: #5e6d82;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.contact-card__actions--secondary {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  margin-top: 0;
+}
+
+.contact-card__actions--secondary .contact-card__button {
+  min-height: 40px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .contact-card__note {

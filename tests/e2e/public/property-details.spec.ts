@@ -16,7 +16,7 @@ test('visitor can open a property detail page', async ({ page }) => {
 
 test('buyer can save a property', async ({ page }) => {
   let saveRequestReceived = false
-  await installApiMocks(page, 'buyer')
+  await installApiMocks(page, 'buyer', { 'GET my/saved-properties': 'empty' })
   await page.route(`**/api/my/saved-properties/${listing.id}`, async (route) => {
     saveRequestReceived = route.request().method() === 'POST'
     await route.fulfill({ json: { message: 'Property saved.' } })
@@ -25,7 +25,8 @@ test('buyer can save a property', async ({ page }) => {
   const details = new PropertyDetailsPage(page)
   await details.open(`/properties/${listing.id}`)
   await details.saveButton.click()
-  await expect(page.getByRole('status')).toContainText(/saved/i)
+  await expect(page.getByTestId('saved-notice')).toContainText(/saved/i)
+  await expect(page.getByRole('button', { name: 'Saved' })).toHaveAttribute('aria-pressed', 'true')
   expect(saveRequestReceived).toBe(true)
 })
 

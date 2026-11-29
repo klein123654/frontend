@@ -1,18 +1,21 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { fetchSavedProperties, removeSavedProperty } from '@/services/savedPropertyService'
+import { fetchSavedProperties } from '@/services/savedPropertyService'
+import { useSavedProperties } from '@/composables/useSavedProperties'
 import type { OwnerProperty } from '@/data/owner/ownerProperties'
 import SavedSearchList from '@/components/property/SavedSearchList.vue'
 
 const properties = ref<OwnerProperty[]>([])
 const loading = ref(true)
 const error = ref('')
+const saved = useSavedProperties()
 
 async function load() {
   loading.value = true
   error.value = ''
   try {
     properties.value = await fetchSavedProperties()
+    saved.savedIds.value = new Set(properties.value.map((property) => property.id))
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : 'Unable to load saved properties.'
   } finally {
@@ -22,11 +25,9 @@ async function load() {
 
 async function remove(id: number) {
   error.value = ''
-  try {
-    await removeSavedProperty(id)
+  const title = properties.value.find((property) => property.id === id)?.title ?? 'Property'
+  if (await saved.setSaved(id, false, title)) {
     properties.value = properties.value.filter((property) => property.id !== id)
-  } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'Unable to remove this property.'
   }
 }
 

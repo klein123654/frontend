@@ -24,7 +24,7 @@ const publisher = {
 }
 const verifiedListing = { ...listing, broker_id: users.broker.id, publisher }
 
-test('property page shows the verified broker with direct contact and share options', async ({ page }) => {
+test('property page shows the verified broker with direct contact options', async ({ page }) => {
   await installApiMocks(page, undefined, { [`GET properties/${listing.id}`]: { scenario: 'success', body: { data: verifiedListing } } })
   await page.goto(`/properties/${listing.id}`)
   await waitForRouteReady(page)
@@ -33,8 +33,8 @@ test('property page shows the verified broker with direct contact and share opti
   await expect(page.getByText('PRC PRC-0012345').first()).toBeVisible()
   await expect(page.getByRole('link', { name: 'Call 09171234567' })).toHaveAttribute('href', 'tel:09171234567')
   await expect(page.getByRole('link', { name: 'Messenger', exact: true })).toHaveAttribute('href', 'https://m.me/brooke.broker')
-  await expect(page.getByRole('group', { name: 'Share this listing' }).getByRole('link', { name: 'Facebook' }))
-    .toHaveAttribute('href', new RegExp(`facebook\\.com/sharer/sharer\\.php\\?u=.*properties%2F${listing.id}`))
+  await expect(page.getByRole('button', { name: 'Send an inquiry' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /facebook/i })).toHaveCount(0)
   await expect(page.getByRole('link', { name: /view profile and other listings/i })).toHaveAttribute('href', `/publishers/${users.broker.id}`)
   await expectNoAxeViolations(page)
 })
