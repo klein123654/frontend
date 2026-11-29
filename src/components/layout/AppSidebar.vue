@@ -93,10 +93,9 @@ const navigation = computed<NavigationItem[]>(() => {
         icon: 'inquiries'
       },
       { label: 'Public Profile', path: `${base}/profile`, icon: 'users' },
-      { label: 'Browse Properties', path: '/properties', icon: 'properties' },
-      { label: 'Saved Properties', path: '/buyer/saved-properties', icon: 'saved' },
-      { label: 'Inquiries I Sent', path: '/buyer/inquiries', icon: 'sent' },
-      { label: 'Report an Issue', path: '/report-issue', icon: 'reports' }
+      { label: 'Saved Properties', path: `${base}/saved-properties`, icon: 'saved' },
+      { label: 'Inquiries I Sent', path: `${base}/sent-inquiries`, icon: 'sent' },
+      { label: 'Report an Issue', path: `${base}/report-issue`, icon: 'reports' }
     ]
   }
 
@@ -107,10 +106,9 @@ const navigation = computed<NavigationItem[]>(() => {
       { label: 'Add Listing', path: '/broker/listings/create', icon: 'add' },
       { label: 'Inquiries', path: '/broker/inquiries', icon: 'inquiries' },
       { label: 'Profile & Contact', path: '/broker/profile', icon: 'users' },
-      { label: 'Browse Properties', path: '/properties', icon: 'properties' },
-      { label: 'Saved Properties', path: '/buyer/saved-properties', icon: 'saved' },
-      { label: 'Inquiries I Sent', path: '/buyer/inquiries', icon: 'sent' },
-      { label: 'Report an Issue', path: '/report-issue', icon: 'reports' }
+      { label: 'Saved Properties', path: '/broker/saved-properties', icon: 'saved' },
+      { label: 'Inquiries I Sent', path: '/broker/sent-inquiries', icon: 'sent' },
+      { label: 'Report an Issue', path: '/broker/report-issue', icon: 'reports' }
     ]
 
     return brokerNavigation.filter((item) => item.path !== '/broker/listings/create' || canManageListings.value)

@@ -137,13 +137,39 @@ test('Send an inquiry is the main contact action and jumps to the form', async (
 })
 
 for (const role of ['owner', 'broker'] as const) {
-  test(`${role} sidebar links to saved properties and inquiries they sent`, async ({ page }) => {
+  test(`${role} workspace keeps saved properties, sent inquiries and issue reports inside the dashboard`, async ({ page }) => {
     await installApiMocks(page, role)
     await seedAuthenticatedRole(page, role)
     await page.goto(`/${role}/dashboard`)
     await waitForRouteReady(page)
     const nav = page.getByRole('navigation', { name: 'Dashboard navigation' })
-    await expect(nav.getByRole('link', { name: 'Saved Properties' })).toHaveAttribute('href', '/buyer/saved-properties')
-    await expect(nav.getByRole('link', { name: 'Inquiries I Sent' })).toHaveAttribute('href', '/buyer/inquiries')
+    await expect(nav.getByRole('link', { name: 'Browse Properties' })).toHaveCount(0)
+    await expect(nav.getByRole('link', { name: 'Inquiries I Sent' })).toHaveAttribute('href', `/${role}/sent-inquiries`)
+    await expect(nav.getByRole('link', { name: 'Report an Issue' })).toHaveAttribute('href', `/${role}/report-issue`)
+    await expect(nav.getByRole('link', { name: 'Saved Properties' })).toHaveAttribute('href', `/${role}/saved-properties`)
+
+    await page.goto(`/${role}/saved-properties`)
+    await expect(page.getByRole('heading', { level: 1, name: 'Saved Properties' })).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Dashboard navigation' })).toBeAttached()
+    await expect(page.getByRole('link', { name: /Riverside Commercial Space|View property/ }).first()).toBeVisible()
+
+    await page.goto(`/${role}/sent-inquiries`)
+    await expect(page.getByRole('heading', { level: 1, name: 'Inquiries I Sent' })).toBeVisible()
+    await page.goto(`/${role}/report-issue`)
+    await expect(page.getByRole('heading', { level: 1, name: 'Report an Issue' })).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Dashboard navigation' })).toBeAttached()
   })
 }
+
+test('the website navbar has no Account button for publishers, only Dashboard and Sign Out', async ({ page }) => {
+  await installApiMocks(page, 'owner')
+  await seedAuthenticatedRole(page, 'owner')
+  await page.goto('/properties')
+  await waitForRouteReady(page)
+  const header = page.getByRole('banner')
+  const toggle = header.getByRole('button', { name: /toggle navigation/i })
+  if (await toggle.isVisible()) await toggle.click()
+  await expect(header.getByRole('button', { name: 'Dashboard' })).toBeVisible()
+  await expect(header.getByRole('link', { name: 'Account', exact: true })).toHaveCount(0)
+  await expect(header.getByRole('link', { name: 'Saved Properties' })).toHaveAttribute('href', '/buyer/saved-properties')
+})

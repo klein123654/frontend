@@ -1,6 +1,13 @@
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useAuth } from '@/composables/useAuth'
+import { listPropertyPath } from '@/utils/listPropertyPath'
+
 const currentYear = new Date().getFullYear()
+const { user } = useAuth()
+const listingLink = computed(() => listPropertyPath(user.value))
+const isPublisher = computed(() => user.value?.role === 'owner' || user.value?.role === 'broker')
 </script>
 
 <template>
@@ -21,7 +28,7 @@ const currentYear = new Date().getFullYear()
 
       <div>
         <h4>For Publishers</h4>
-        <RouterLink to="/publisher/apply">List a Property</RouterLink>
+        <RouterLink v-if="listingLink" :to="listingLink">{{ isPublisher ? 'Add a Listing' : 'List a Property' }}</RouterLink>
         <RouterLink to="/report-issue">Report an Issue</RouterLink>
         <p>Butuan City, Philippines</p>
       </div>

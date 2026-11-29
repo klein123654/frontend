@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
 
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
@@ -12,8 +11,6 @@ import OwnerInquiriesTable from '@/components/inquiries/OwnerInquiriesTable.vue'
 import {
   Search,
   RotateCcw,
-  Building2,
-  ArrowRight,
   Info
 } from '@lucide/vue'
 
@@ -151,14 +148,6 @@ function clearFilters() {
           </p>
         </div>
 
-        <RouterLink
-          :to="`${workspaceBase}/properties`"
-          class="properties-link"
-        >
-          <Building2 :size="17" />
-          My Properties
-          <ArrowRight :size="16" />
-        </RouterLink>
       </div>
 
       <div class="demo-notice">
@@ -307,26 +296,7 @@ function clearFilters() {
   line-height: 1.7;
 }
 
-.properties-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  padding: 12px 17px;
-  border: 1px solid #142d4e;
-  border-radius: 9px;
-  background: #142d4e;
-  color: white;
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
 
-.properties-link:hover {
-  background: #2563eb;
-  border-color: #2563eb;
-}
 
 /* DEMO NOTICE */
 
@@ -517,9 +487,6 @@ function clearFilters() {
     flex-direction: column;
   }
 
-  .properties-link {
-    width: 100%;
-  }
 
   .filter-bar {
     flex-wrap: wrap;

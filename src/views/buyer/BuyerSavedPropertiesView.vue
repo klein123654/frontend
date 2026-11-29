@@ -1,4 +1,6 @@
 <script setup lang="ts">
+/** Also shown inside the owner and broker workspaces (workspace prop). */
+const props = defineProps<{ workspace?: boolean }>()
 import { onMounted, ref } from 'vue'
 import { fetchSavedProperties } from '@/services/savedPropertyService'
 import { useSavedProperties } from '@/composables/useSavedProperties'
@@ -35,9 +37,9 @@ onMounted(load)
 </script>
 
 <template>
-  <main class="account-page">
+  <main class="account-page" :class="{ 'account-page--workspace': props.workspace }">
     <header class="page-heading">
-      <div><span class="eyebrow">YOUR ACCOUNT</span><h1>Saved Properties</h1><p>Keep track of spaces you want to revisit.</p></div>
+      <div><span class="eyebrow">{{ props.workspace ? 'PUBLISHER WORKSPACE' : 'YOUR ACCOUNT' }}</span><h1>Saved Properties</h1><p>Keep track of spaces you want to revisit.</p></div>
       <RouterLink to="/properties" class="primary-button">Explore Properties</RouterLink>
     </header>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
@@ -64,4 +66,6 @@ onMounted(load)
   .actions button { border: 1px solid #fecaca; }
   .primary-button { display: inline-flex; justify-content: center; width: 100%; min-height: 46px; align-items: center; font-size: 14px; }
 }
+
+.account-page--workspace{max-width:1350px;padding:0}
 </style>

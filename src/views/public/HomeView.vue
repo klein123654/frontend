@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { listPropertyPath } from '@/utils/listPropertyPath'
+import { useAuth } from '@/composables/useAuth'
 import { formatPeso } from '@/utils/format'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -74,6 +76,10 @@ function formatPrice(price: number, listingType: ListingType): string {
 
   return listingType === 'For Rent' ? `${formatted} / month` : formatted
 }
+
+const { user: homeUser } = useAuth()
+const listingLink = computed(() => listPropertyPath(homeUser.value))
+const isPublisher = computed(() => homeUser.value?.role === 'owner' || homeUser.value?.role === 'broker')
 </script>
 
 <template>
@@ -240,14 +246,14 @@ function formatPrice(price: number, listingType: ListingType): string {
       </div>
     </section>
 
-    <section class="publisher-band">
+    <section v-if="listingLink" class="publisher-band">
       <div class="container publisher-content">
         <div>
           <span class="eyebrow">FOR OWNERS & BROKERS</span>
           <h2>Put your commercial property in front of local businesses.</h2>
           <p>Create a listing, manage inquiries, and connect with prospective tenants and buyers.</p>
         </div>
-        <RouterLink to="/publisher/apply" class="publisher-button">List a property <ArrowRight :size="17" /></RouterLink>
+        <RouterLink :to="listingLink" class="publisher-button">{{ isPublisher ? 'Add a listing' : 'List a property' }} <ArrowRight :size="17" /></RouterLink>
       </div>
     </section>
 

@@ -18,6 +18,9 @@ const BuyerSavedPropertiesView = () => import('@/views/buyer/BuyerSavedPropertie
 const BuyerInquiriesView = () => import('@/views/buyer/BuyerInquiriesView.vue')
 const PublisherApplicationView = () => import('@/views/buyer/PublisherApplicationView.vue')
 const OwnerDashboardView = () => import('@/views/owner/OwnerDashboardView.vue')
+const WorkspaceSavedPropertiesView = () => import('@/views/workspace/WorkspaceSavedPropertiesView.vue')
+const WorkspaceSentInquiriesView = () => import('@/views/workspace/WorkspaceSentInquiriesView.vue')
+const WorkspaceReportIssueView = () => import('@/views/workspace/WorkspaceReportIssueView.vue')
 const MyPropertiesView = () => import('@/views/owner/MyPropertiesView.vue')
 const CreatePropertyView = () => import('@/views/owner/CreatePropertyView.vue')
 const EditPropertyView = () => import('@/views/owner/EditPropertyView.vue')
@@ -103,14 +106,6 @@ const router = createRouter({
 
     // Buyer accounts keep the public storefront navigation.
     {
-      path: '/buyer/dashboard',
-      name: 'buyer-dashboard',
-      redirect: '/',
-    },
-    // Preserve links from older buyer sessions while keeping browsing public.
-    { path: '/buyer/properties', redirect: '/properties' },
-    { path: '/buyer/properties/:id', redirect: (to) => `/properties/${to.params.id}` },
-    {
       path: '/buyer/saved-properties',
       name: 'buyer-saved-properties',
       component: BuyerSavedPropertiesView,
@@ -127,6 +122,13 @@ const router = createRouter({
     },
 
     // PROPERTY OWNER ROUTES
+    // Saved properties, sent inquiries and issue reports inside the publisher workspaces.
+    { path: '/owner/saved-properties', name: 'owner-saved-properties', component: WorkspaceSavedPropertiesView },
+    { path: '/owner/sent-inquiries', name: 'owner-sent-inquiries', component: WorkspaceSentInquiriesView },
+    { path: '/owner/report-issue', name: 'owner-report-issue', component: WorkspaceReportIssueView },
+    { path: '/broker/saved-properties', name: 'broker-saved-properties', component: WorkspaceSavedPropertiesView },
+    { path: '/broker/sent-inquiries', name: 'broker-sent-inquiries', component: WorkspaceSentInquiriesView },
+    { path: '/broker/report-issue', name: 'broker-report-issue', component: WorkspaceReportIssueView },
     {
       path: '/owner/dashboard',
       name: 'owner-dashboard',
