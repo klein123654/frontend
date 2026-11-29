@@ -13,10 +13,10 @@ const error = ref('')
 const dhsudNotice = ref(DEFAULT_DHSUD_NOTICE)
 const suggestedAffiliations = ref<string[]>(DEFAULT_AFFILIATIONS)
 const roleOptions: { value: PublisherRole; label: string }[] = [
-  { value: 'owner', label: 'Property Owner (including companies and developers)' },
+  { value: 'owner', label: 'Property Owner' },
   { value: 'broker', label: 'Licensed Broker' },
 ]
-const form = reactive({ role: 'owner' as PublisherRole, ownershipType: 'individual', businessName: '', credentials: emptyCredentialForm() })
+const form = reactive({ role: 'owner' as PublisherRole, ownershipType: 'individual', credentials: emptyCredentialForm() })
 const formDraft = useFormDraft('publisher-application', form)
 
 async function load() {
@@ -29,8 +29,7 @@ async function load() {
     }
     if (response.data && !formDraft.hasDraft) {
       form.role = response.data.requested_role
-      form.ownershipType = response.data.ownership_type || 'individual'
-      form.businessName = response.data.business_name || ''
+      form.ownershipType = response.data.ownership_type === 'representative' ? 'representative' : 'individual'
       form.credentials = credentialFormFrom(response.data)
     }
   } catch (cause) {
@@ -46,7 +45,7 @@ async function submit() {
   try {
     const response = await submitPublisherApplication({
       requested_role: form.role,
-      ...(form.role === 'owner' ? { ownership_type: form.ownershipType, business_name: form.businessName.trim() || null } : {}),
+      ...(form.role === 'owner' ? { ownership_type: form.ownershipType } : {}),
       ...(form.role === 'broker' ? credentialPayload(form.credentials) : {}),
     })
     application.value = response.data
@@ -75,8 +74,7 @@ onMounted(load)
 
       <template v-if="form.role === 'owner'">
         <label for="ownership-type">Ownership type</label>
-        <select id="ownership-type" v-model="form.ownershipType"><option value="individual">Individual owner</option><option value="company">Company or developer</option><option value="representative">Authorized representative</option></select>
-        <label for="business-name">Registered business name <span>(optional, if a company owns the property)</span></label><input id="business-name" v-model="form.businessName" maxlength="255" autocomplete="organization"/>
+        <select id="ownership-type" v-model="form.ownershipType"><option value="individual">Individual owner</option><option value="representative">Authorized representative of the owner</option></select>
       </template>
 
       <BrokerCredentialsFields

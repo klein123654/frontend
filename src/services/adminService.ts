@@ -41,7 +41,6 @@ export interface AdminPublisherApplication extends BrokerCredentialRecord {
   id: number
   requested_role: 'owner' | 'broker'
   ownership_type: string | null
-  business_name: string | null
   status: 'pending' | 'approved' | 'rejected'
   review_notes: string | null
   created_at: string
