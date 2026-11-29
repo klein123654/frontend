@@ -69,6 +69,19 @@ test('Charles explains politely when too many questions are sent', async ({ page
   await expect(panel(page)).toContainText('wait a minute')
 })
 
+test('a visitor who reaches the daily chat limit is invited to sign in', async ({ page }) => {
+  await installApiMocks(page)
+  await mockAssistant(page, { message: "You've reached today's limit for visitors.", type: 'guest_limit' }, 429)
+  await page.goto('/properties')
+  await waitForRouteReady(page)
+  await launcher(page).click()
+  await page.getByLabel('Ask Charles a question').fill('hello')
+  await page.getByLabel('Ask Charles a question').press('Enter')
+  await expect(panel(page)).toContainText("today's chat limit for visitors")
+  await expect(panel(page).getByRole('link', { name: /log in/i })).toHaveAttribute('href', '/login?redirect=%2Fproperties')
+  await expect(panel(page).getByRole('link', { name: /create an account/i })).toHaveAttribute('href', '/register?redirect=%2Fproperties')
+})
+
 test('Escape closes the chat and the conversation survives reopening', async ({ page }) => {
   await installApiMocks(page)
   await mockAssistant(page, { reply: 'Happy to help!', ai_written: true, links: [] })
