@@ -16,6 +16,8 @@ type NavigationIcon =
   | 'users'
   | 'verify'
   | 'reports'
+  | 'saved'
+  | 'sent'
 
 interface NavigationItem {
   label: string
@@ -92,6 +94,8 @@ const navigation = computed<NavigationItem[]>(() => {
       },
       { label: 'Public Profile', path: `${base}/profile`, icon: 'users' },
       { label: 'Browse Properties', path: '/properties', icon: 'properties' },
+      { label: 'Saved Properties', path: '/buyer/saved-properties', icon: 'saved' },
+      { label: 'Inquiries I Sent', path: '/buyer/inquiries', icon: 'sent' },
       { label: 'Report an Issue', path: '/report-issue', icon: 'reports' }
     ]
   }
@@ -104,6 +108,8 @@ const navigation = computed<NavigationItem[]>(() => {
       { label: 'Inquiries', path: '/broker/inquiries', icon: 'inquiries' },
       { label: 'Profile & Contact', path: '/broker/profile', icon: 'users' },
       { label: 'Browse Properties', path: '/properties', icon: 'properties' },
+      { label: 'Saved Properties', path: '/buyer/saved-properties', icon: 'saved' },
+      { label: 'Inquiries I Sent', path: '/buyer/inquiries', icon: 'sent' },
       { label: 'Report an Issue', path: '/report-issue', icon: 'reports' }
     ]
 
@@ -268,6 +274,29 @@ function closeMobile() {
                 d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"
               />
               <path d="m9 12 2 2 4-4" />
+            </svg>
+
+            <!-- SAVED PROPERTIES -->
+            <svg
+              v-else-if="item.icon === 'saved'"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z" />
+            </svg>
+
+            <!-- INQUIRIES I SENT -->
+            <svg
+              v-else-if="item.icon === 'sent'"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <path d="M22 2 11 13" />
+              <path d="M22 2 15 22l-4-9-9-4 20-7Z" />
             </svg>
 
             <!-- REPORTS -->

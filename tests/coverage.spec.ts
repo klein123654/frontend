@@ -50,10 +50,12 @@ test('visitor can open a property detail page', async ({ page }) => {
 })
 
 test('buyer can save a property', async ({ page }) => {
-  await setupRole(page, 'buyer')
+  await installApiMocks(page, 'buyer', { 'GET my/saved-properties': 'empty' })
+  await seedAuthenticatedRole(page, 'buyer')
   await new PropertyDetailsPage(page).open(`/properties/${listing.id}`)
   await page.getByRole('button', { name: /save property/i }).click()
-  await expect(page.getByRole('status')).toContainText(/saved/i)
+  await expect(page.getByTestId('saved-notice')).toContainText(/saved/i)
+  await expect(page.getByRole('button', { name: 'Saved' })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('buyer can unsave a property', async ({ page }) => {

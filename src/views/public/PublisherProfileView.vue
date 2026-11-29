@@ -5,7 +5,6 @@ import { CalendarDays, Mail, MessageCircle, Phone } from '@lucide/vue'
 import PropertyCard from '@/components/property/PropertyCard.vue'
 import VerifiedBadge from '@/components/publisher/VerifiedBadge.vue'
 import BrokerCredentialsSummary from '@/components/publisher/BrokerCredentialsSummary.vue'
-import ShareListing from '@/components/property/ShareListing.vue'
 import { fetchPublicProperties, fetchPublisher } from '@/services/propertyService'
 import { setPageMeta } from '@/utils/pageMeta'
 import type { Property, Publisher } from '@/types/property'
@@ -20,9 +19,6 @@ const memberSince = computed(() =>
   publisher.value?.memberSince
     ? new Date(publisher.value.memberSince).toLocaleDateString('en-PH', { month: 'long', year: 'numeric' })
     : '',
-)
-const profileUrl = computed(() =>
-  publisher.value && typeof window !== 'undefined' ? `${window.location.origin}/publishers/${publisher.value.id}` : '',
 )
 
 async function load() {
@@ -99,7 +95,6 @@ watch(() => route.params.id, load, { immediate: true })
           </a>
         </div>
         <p v-else class="muted">No direct contact details yet. Open any listing below to send a message.</p>
-        <ShareListing :title="`${publisher.name} on ButuanSpaces`" :url="profileUrl" class="share" />
       </section>
 
       <section aria-labelledby="listings-heading">
@@ -218,10 +213,6 @@ h2 {
   border-color: #1d4ed8;
   background: #1d4ed8;
   color: #ffffff;
-}
-
-.share {
-  margin-top: 16px;
 }
 
 .grid {

@@ -3,6 +3,7 @@
 import { computed } from 'vue'
 import AvailabilityBadge from '@/components/common/AvailabilityBadge.vue'
 import VerifiedBadge from '@/components/publisher/VerifiedBadge.vue'
+import SaveButton from '@/components/property/SaveButton.vue'
 import { acceptsInquiries } from '@/utils/availability'
 import { formatPeso, formatPricePerSqm } from '@/utils/format'
 import type { Property } from '@/types/property'
@@ -27,6 +28,7 @@ const listedBy = computed(() => {
 </script>
 
 <template>
+  <div class="card-shell">
   <RouterLink :to="`/properties/${property.id}`" class="property-card" :class="{ 'property-card--unavailable': unavailable }">
     <div class="image-wrapper">
       <img loading="lazy" decoding="async" v-if="property.images[0]" :src="property.images[0]" :alt="property.title" />
@@ -57,6 +59,8 @@ const listedBy = computed(() => {
       </div>
     </div>
   </RouterLink>
+  <SaveButton :property="property" class="card-save" />
+  </div>
 </template>
 
 <style scoped>
@@ -68,19 +72,33 @@ const listedBy = computed(() => {
   font-weight: 500;
 }
 
+.card-shell {
+  position: relative;
+  min-width: 0;
+  transition: transform .2s;
+}
+
+.card-shell:hover { transform: translateY(-4px); }
+
+.card-save {
+  position: absolute;
+  top: 164px;
+  right: 15px;
+}
+
 .property-card {
   display: block;
+  height: 100%;
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 14px;
   overflow: hidden;
   text-decoration: none;
   color: #142d4e;
-  transition: transform .2s, box-shadow .2s;
+  transition: box-shadow .2s;
 }
 
-.property-card:hover {
-  transform: translateY(-4px);
+.card-shell:hover .property-card {
   box-shadow: 0 14px 35px #142d4e12;
 }
 

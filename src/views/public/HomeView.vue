@@ -13,6 +13,7 @@ import {
   Store,
 } from '@lucide/vue'
 import PropertyCard from '@/components/property/PropertyCard.vue'
+import SaveButton from '@/components/property/SaveButton.vue'
 import BarangayCoverage from '@/components/property/BarangayCoverage.vue'
 import { useProperties } from '@/composables/useProperties'
 import { useFormDraft } from '@/composables/useFormDraft'
@@ -192,6 +193,7 @@ function formatPrice(price: number, listingType: ListingType): string {
         </div>
 
         <template v-else-if="featuredProperty">
+          <div class="featured-shell">
           <RouterLink :to="`/properties/${featuredProperty.id}`" class="featured-property">
             <div class="featured-image-wrap">
               <img decoding="async"
@@ -215,6 +217,8 @@ function formatPrice(price: number, listingType: ListingType): string {
               <span class="featured-cta">View listing <ArrowRight :size="16" /></span>
             </div>
           </RouterLink>
+          <SaveButton :property="featuredProperty" class="featured-save" />
+          </div>
 
           <div v-if="otherProperties.length" class="property-grid">
             <PropertyCard
@@ -555,6 +559,9 @@ function formatPrice(price: number, listingType: ListingType): string {
   font-weight: 700;
   text-decoration: none;
 }
+
+.featured-shell { position: relative; }
+.featured-save { position: absolute; top: 13px; right: 13px; }
 
 .featured-property {
   display: grid;

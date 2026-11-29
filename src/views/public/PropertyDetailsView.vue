@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { formatPeso, formatPricePerSqm } from '@/utils/format'
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
-import { useAuth } from '@/composables/useAuth'
 import { useRoute } from 'vue-router'
 import type { Property } from '@/types/property'
 import { fetchPublicProperty } from '@/services/propertyService'
@@ -12,9 +11,8 @@ import PublisherContactCard from '@/components/publisher/PublisherContactCard.vu
 import VerifiedBadge from '@/components/publisher/VerifiedBadge.vue'
 import AvailabilityBadge from '@/components/common/AvailabilityBadge.vue'
 import { AVAILABILITY_META, acceptsInquiries } from '@/utils/availability'
-import ShareListing from '@/components/property/ShareListing.vue'
+import SaveButton from '@/components/property/SaveButton.vue'
 import ReportListing from '@/components/property/ReportListing.vue'
-import { saveProperty } from '@/services/savedPropertyService'
 import { setPageMeta } from '@/utils/pageMeta'
 
 // Leaflet is large, so the map loads separately after the listing details render.
@@ -25,25 +23,10 @@ const propertiesPath = '/properties'
 const property = ref<Property | null>(null)
 const loading = ref(true)
 const error = ref('')
-const savedMessage = ref('')
-const { user, isAuthenticated } = useAuth()
-const saving = ref(false)
 const openStreetMapSearchUrl = computed(() => {
   const query = property.value?.location || 'Butuan City'
   return `https://www.openstreetmap.org/search?query=${encodeURIComponent(query)}`
 })
-
-async function toggleSaved() {
-  if (!property.value) return
-  saving.value = true
-  savedMessage.value = ''
-  try {
-    await saveProperty(property.value.id)
-    savedMessage.value = 'Saved to your buyer dashboard.'
-  } catch (cause) {
-    savedMessage.value = cause instanceof Error ? cause.message : 'Unable to save this property.'
-  } finally { saving.value = false }
-}
 
 const formatPrice = formatPeso
 const canInquire = computed(() => acceptsInquiries(property.value?.availability))
@@ -54,9 +37,6 @@ const similarListingsLink = computed(() => ({
     ...(property.value?.barangay ? { barangay: property.value.barangay } : {}),
   },
 }))
-const shareUrl = computed(() =>
-  property.value && typeof window !== 'undefined' ? `${window.location.origin}/properties/${property.value.id}` : '',
-)
 
 async function loadProperty() {
   const id = String(route.params.id ?? '')
@@ -121,20 +101,17 @@ watch(() => route.params.id, loadProperty, { immediate: true })
             <span class="listing-badge">{{ property.listingType }}</span>
             <VerifiedBadge v-if="property.publisher" :publisher="property.publisher" />
           </div>
-          <ShareListing :title="property.title" :url="shareUrl" class="share-row" />
-          <div v-if="user && user.role !== 'admin'" class="save-action">
-            <button type="button" :disabled="saving" @click="toggleSaved">{{ saving ? 'Saving…' : 'Save Property' }}</button>
-            <span v-if="savedMessage" role="status">{{ savedMessage }}</span>
-          </div>
-          <RouterLink v-else-if="!isAuthenticated" :to="{ name: 'login', query: { redirect: route.fullPath } }" class="save-link">Sign in or register to save this property</RouterLink>
         </div>
 
-        <div class="price">
-          {{ formatPrice(property.price) }}
-          <small v-if="property.listingType === 'For Rent'">/ month</small>
-          <span v-if="formatPricePerSqm(property.price, property.area)" class="per-sqm">
-            {{ formatPricePerSqm(property.price, property.area) }}<template v-if="property.listingType === 'For Rent'"> per month</template>
-          </span>
+        <div class="price-block">
+          <div class="price">
+            {{ formatPrice(property.price) }}
+            <small v-if="property.listingType === 'For Rent'">/ month</small>
+            <span v-if="formatPricePerSqm(property.price, property.area)" class="per-sqm">
+              {{ formatPricePerSqm(property.price, property.area) }}<template v-if="property.listingType === 'For Rent'"> per month</template>
+            </span>
+          </div>
+          <SaveButton :property="property" variant="full" />
         </div>
       </div>
 
@@ -206,6 +183,7 @@ watch(() => route.params.id, loadProperty, { immediate: true })
             v-if="property.publisher"
             :publisher="property.publisher"
             :property-title="property.title"
+            :inquiry-target="canInquire ? 'send-inquiry' : undefined"
             class="publisher-card"
           />
           <div v-if="!canInquire" class="inquiry-panel unavailable-panel" role="status" data-testid="listing-unavailable">
@@ -216,7 +194,7 @@ watch(() => route.params.id, loadProperty, { immediate: true })
             </p>
             <RouterLink :to="similarListingsLink" class="similar-link">Browse similar listings →</RouterLink>
           </div>
-          <div v-else class="inquiry-panel">
+          <div v-else id="send-inquiry" class="inquiry-panel">
             <p v-if="property.availability === 'reserved'" class="reserved-note" role="note">
               This property is reserved while an offer is being negotiated. You can still inquire in case it becomes available again.
             </p>
@@ -274,10 +252,6 @@ watch(() => route.params.id, loadProperty, { immediate: true })
 
 .trust-row .listing-badge {
   margin-top: 0;
-}
-
-.share-row {
-  margin-top: 14px;
 }
 
 .report-row {
@@ -347,11 +321,12 @@ watch(() => route.params.id, loadProperty, { immediate: true })
   font-weight: 700;
 }
 
-.save-action { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
-.save-action button { border: 0; border-radius: 8px; padding: 11px 15px; color: white; background: #142d4e; font-weight: 700; cursor: pointer; }
-.save-action button:disabled { opacity: .6; }
-.save-action span, .save-link { color: #2563eb; font-size: 12px; }
-.save-link { display: inline-block; margin-top: 13px; }
+.price-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
 
 .price {
   color: #142d4e;
@@ -547,6 +522,10 @@ watch(() => route.params.id, loadProperty, { immediate: true })
 
   .price {
     font-size: 25px;
+  }
+
+  .price-block {
+    align-items: flex-start;
   }
 
   .specifications {

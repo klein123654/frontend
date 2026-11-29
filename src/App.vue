@@ -8,6 +8,7 @@ import AppNavbar from '@/components/layout/AppNavbar.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 import ServerWakeNotice from '@/components/common/ServerWakeNotice.vue'
 import AccountNotices from '@/components/common/AccountNotices.vue'
+import SavedNotice from '@/components/common/SavedNotice.vue'
 
 const route = useRoute()
 const { user } = useAuth()
@@ -34,6 +35,7 @@ const isDashboardRoute = computed(() =>
   <AppFooter v-if="!isDashboardRoute" />
 
   <ServerWakeNotice />
+  <SavedNotice />
 </template>
 
 <style>
