@@ -39,7 +39,7 @@ function goToRegistration() {
 
 function dashboardPath() {
   const paths = {
-    buyer: '/buyer/dashboard',
+    buyer: '/',
     owner: '/owner/dashboard',
     broker: '/broker/dashboard',
     admin: '/admin/dashboard',
@@ -123,8 +123,8 @@ function becomePublisher() {
         <!-- ACCOUNT ACTIONS -->
         <div class="nav-actions">
           <template v-if="user">
-            <RouterLink to="/account" class="nav-account" @click="closeMenu">Account</RouterLink>
             <template v-if="user.role === 'buyer'">
+              <RouterLink to="/account" class="nav-account" @click="closeMenu">Account</RouterLink>
               <button type="button" class="nav-btn" @click="becomePublisher">Become a Publisher</button>
               <button type="button" class="nav-btn" @click="signOut">Sign Out</button>
             </template>
