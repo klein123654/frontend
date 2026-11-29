@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { formatPeso, formatPricePerSqm } from '@/utils/format'
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import type { Property } from '@/types/property'
 import { fetchPublicProperty } from '@/services/propertyService'
@@ -66,6 +66,17 @@ async function loadProperty() {
 }
 
 watch(() => route.params.id, loadProperty, { immediate: true })
+
+// Phones get a bottom action bar; floating buttons move up to make room.
+onMounted(() => document.body.classList.add('has-bottom-bar'))
+onBeforeUnmount(() => document.body.classList.remove('has-bottom-bar'))
+
+function goToInquiry() {
+  const target = document.getElementById('send-inquiry')
+  if (!target) return
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  target.querySelector<HTMLElement>('textarea, input, a, button')?.focus({ preventScroll: true })
+}
 </script>
 
 <template>
@@ -207,6 +218,15 @@ watch(() => route.params.id, loadProperty, { immediate: true })
             />
           </div>
         </aside>
+      </div>
+
+      <div class="mobile-actions" data-testid="mobile-actions">
+        <div class="mobile-actions__price">
+          <strong>{{ formatPrice(property.price) }}</strong>
+          <small v-if="property.listingType === 'For Rent'">/ month</small>
+        </div>
+        <button v-if="canInquire" type="button" class="mobile-actions__inquire" @click="goToInquiry">Inquire now</button>
+        <RouterLink v-else :to="similarListingsLink" class="mobile-actions__inquire">Similar listings</RouterLink>
       </div>
     </template>
   </main>
@@ -537,6 +557,52 @@ watch(() => route.params.id, loadProperty, { immediate: true })
   .inquiry-panel {
     padding: 20px;
   }
+}
+
+/* Bottom action bar: phones and small tablets only. */
+.mobile-actions { display: none; }
+
+@media (max-width: 900px) {
+  .container { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+
+  .mobile-actions {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    box-shadow: 0 -6px 20px #0f172a14;
+  }
+
+  .mobile-actions__price { flex: 1; min-width: 0; color: #142d4e; line-height: 1.2; }
+  .mobile-actions__price strong { display: block; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mobile-actions__price small { color: #5e6d82; font-size: 12px; }
+
+  .mobile-actions__inquire {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 10px;
+    background: #1d4ed8;
+    color: #ffffff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .back { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
 }
 
 .error-message {

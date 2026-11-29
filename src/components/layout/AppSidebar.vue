@@ -131,6 +131,12 @@ function isActive(path: string) {
   return route.path === path || route.path.startsWith(`${path}/`)
 }
 
+/** The page the user is on, shown in the phone menu bar. */
+const currentPageLabel = computed(() => {
+  const matches = navigation.value.filter((item) => isActive(item.path))
+  return matches.sort((a, b) => b.path.length - a.path.length)[0]?.label ?? (route.path === '/account' ? 'Account settings' : '')
+})
+
 function closeMobile() {
   mobileOpen.value = false
 }
@@ -146,10 +152,11 @@ function closeMobile() {
       aria-controls="dashboard-sidebar"
       @click="mobileOpen = !mobileOpen"
     >
-      <span aria-hidden="true">
+      <span class="mobile-sidebar-toggle__icon" aria-hidden="true">
         {{ mobileOpen ? '✕' : '☰' }}
       </span>
-      Dashboard Menu
+      <span>Menu</span>
+      <span v-if="currentPageLabel" class="mobile-sidebar-toggle__page">{{ currentPageLabel }}</span>
     </button>
 
     <!-- MOBILE OVERLAY -->
@@ -659,8 +666,13 @@ function closeMobile() {
     align-items: center;
     gap: 10px;
 
+    position: sticky;
+    top: 0;
+    z-index: 150;
+
     width: 100%;
-    padding: 16px 20px;
+    min-height: 52px;
+    padding: 10px 16px;
 
     background: #ffffff;
     color: #142d4e;
@@ -669,10 +681,29 @@ function closeMobile() {
     border-bottom: 1px solid #e2e8f0;
 
     text-align: left;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 700;
 
     cursor: pointer;
+  }
+
+  .mobile-sidebar-toggle__icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #eaf1fc;
+    font-size: 18px;
+  }
+
+  .mobile-sidebar-toggle__page {
+    margin-left: auto;
+    overflow: hidden;
+    color: #5e6d82;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* MOBILE SLIDE-OUT SIDEBAR */
@@ -713,7 +744,8 @@ function closeMobile() {
   /* MOBILE MAIN CONTENT */
 
   .sidebar-content {
-    padding: 22px 16px 50px;
+    /* Room at the bottom so the help robot button never covers the last item. */
+    padding: 22px 16px calc(100px + env(safe-area-inset-bottom));
   }
 }
 </style>

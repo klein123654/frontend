@@ -39,6 +39,7 @@ test('visitor can filter property listings', async ({ page }) => {
   await installApiMocks(page)
   const properties = new PropertiesPage(page)
   await properties.open('/properties')
+  await properties.showFilters()
   await properties.searchInput.fill('Riverside')
   await expect(properties.listingLinks.first()).toBeVisible()
 })

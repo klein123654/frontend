@@ -286,7 +286,10 @@ function becomePublisher() {
 
 @media (max-width: 1050px) {
   .mobile-toggle {
-    display: block;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
   }
 
   .nav-links {
@@ -296,10 +299,12 @@ function becomePublisher() {
     left: 0;
     right: 0;
     background: #ffffff;
-    padding: 24px;
+    max-height: calc(100dvh - 72px);
+    overflow-y: auto;
+    padding: 12px 20px 20px;
     flex-direction: column;
     align-items: stretch;
-    gap: 22px;
+    gap: 2px;
     border-top: 1px solid #e9edf3;
     box-shadow: 0 12px 25px #142d4e12;
   }
@@ -309,7 +314,10 @@ function becomePublisher() {
   }
 
   .nav-links a {
-    font-size: 15px;
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    font-size: 16px;
   }
 
   .nav-actions {
@@ -326,6 +334,7 @@ function becomePublisher() {
 
   .nav-btn {
     width: 100%;
+    min-height: 48px;
   }
 }
 

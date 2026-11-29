@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { PropertiesPage } from '../../pages/properties.page'
 import { installApiMocks } from '../../helpers/api-mocks'
 import { seedAuthenticatedRole } from '../../helpers/auth'
 import { expectNoAxeViolations } from '../../helpers/accessibility'
@@ -43,6 +44,7 @@ test('availability filter is sent to the API and kept in the URL', async ({ page
   })
   await page.goto('/properties')
   await waitForRouteReady(page, 'Explore Commercial Properties')
+  await new PropertiesPage(page).showFilters()
   await page.getByLabel('Availability', { exact: true }).selectOption('available')
   await expect(page).toHaveURL(/availability=available/)
   await expect.poll(() => requested.some((url) => url.includes('availability=available'))).toBe(true)

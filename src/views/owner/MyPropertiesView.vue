@@ -23,6 +23,7 @@ import {
 } from '@lucide/vue'
 
 import AppSidebar from '@/components/layout/AppSidebar.vue'
+import { useMediaQuery } from '@/composables/useMediaQuery'
 
 import {
   formatOwnerPrice,
@@ -113,6 +114,8 @@ function clearFilters() {
   search.value = ''
   statusFilter.value = null
 }
+
+const isPhone = useMediaQuery('(max-width: 650px)')
 </script>
 
 <template>
@@ -246,8 +249,44 @@ function clearFilters() {
 
         <ListingStatusLegend />
 
+        <!-- PHONES: one card per listing instead of a wide table -->
+        <ul v-if="isPhone" class="listing-cards" aria-label="Property listings">
+          <li v-for="data in filteredProperties" :key="data.id" class="listing-card">
+            <div class="property-cell">
+              <img v-if="data.images.length > 0 && data.images[0]" loading="lazy" decoding="async" :src="data.images[0]" :alt="data.title" class="property-image" />
+              <div v-else class="property-image-placeholder" role="img" aria-label="Property image unavailable"><Building2 :size="23" /></div>
+              <div class="property-information">
+                <strong>{{ data.title }}</strong>
+                <span>{{ data.location || 'Location not specified' }}</span>
+                <small>{{ data.propertyType }} · {{ data.listingType }}</small>
+              </div>
+            </div>
+            <div class="listing-card__meta">
+              <div class="price-cell">
+                <strong v-if="data.price > 0">{{ formatOwnerPrice(data.price) }}</strong>
+                <strong v-else class="price-unavailable">Not specified</strong>
+                <small v-if="data.price > 0 && data.listingType === 'For Rent'">per month</small>
+              </div>
+              <span class="listing-card__date">Created {{ data.dateCreated }}</span>
+            </div>
+            <ListingStatusCell :listing="data" />
+            <div class="listing-card__actions">
+              <RouterLink :to="`${workspaceBase}/properties/${data.id}`" class="card-action" :aria-label="`View details of ${data.title}`"><Eye :size="17" /> View</RouterLink>
+              <RouterLink v-if="canEditProperty(data.id)" :to="`${workspaceBase}/properties/${data.id}/edit`" class="card-action" :aria-label="`Edit ${data.title}`"><Pencil :size="17" /> Edit</RouterLink>
+              <button v-if="canEditProperty(data.id)" type="button" class="card-action card-action--danger" :aria-label="`Delete ${data.title}`" @click="removeProperty(data.id, data.title)"><Trash2 :size="17" /> Delete</button>
+            </div>
+          </li>
+          <li v-if="!filteredProperties.length" class="empty-state">
+            <Building2 :size="34" />
+            <h3>No properties found</h3>
+            <p>Try changing your search or selected status.</p>
+            <button type="button" class="reset-button" @click="clearFilters">Clear Filters</button>
+          </li>
+        </ul>
+
         <!-- PROPERTIES DATA TABLE -->
         <DataTable
+          v-else
           :value="filteredProperties"
           data-key="id"
           paginator
@@ -852,6 +891,14 @@ function clearFilters() {
 }
 
 /* FOOTNOTE */
+
+.listing-cards { display: grid; gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; }
+.listing-card { display: grid; gap: 12px; padding: 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff; }
+.listing-card__meta { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.listing-card__date { color: #5e6d82; font-size: 13px; }
+.listing-card__actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.card-action { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 1px solid #cbd5e1; border-radius: 9px; background: #ffffff; color: #142d4e; font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.card-action--danger { color: #b91c1c; border-color: #fecaca; }
 
 .bottom-note {
   margin-top: 20px;

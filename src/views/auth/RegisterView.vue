@@ -839,4 +839,10 @@ select:focus-visible {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Phones: easier-to-tap small links and buttons. */
+@media (max-width: 650px) {
+  .password-toggle { min-width: 44px; min-height: 44px; }
+  .register-section a, .login-link a { display: inline-flex; align-items: center; min-height: 44px; }
+}
 </style>

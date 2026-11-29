@@ -545,4 +545,11 @@ async function handleLogin() {
     font-size: 24px;
   }
 }
+
+/* Phones: easier-to-tap small links and buttons. */
+@media (max-width: 650px) {
+  .password-toggle { min-width: 44px; min-height: 44px; }
+  .forgot-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .register-section a, .login-link a { display: inline-flex; align-items: center; min-height: 44px; }
+}
 </style>
