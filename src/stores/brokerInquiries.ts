@@ -3,8 +3,18 @@ import { fetchMyInquiries, updateInquiryStatus as persistInquiryStatus } from '@
 import type { BrokerInquiry, BrokerInquiryStatus } from '@/data/broker/brokerInquiries'
 
 export const allBrokerInquiries = ref<BrokerInquiry[]>([])
+/** True once the first load finished, so pages can tell "loading" from "no inquiries". */
+export const brokerInquiriesLoaded = ref(false)
 
 export async function loadBrokerInquiries(): Promise<void> {
+  try {
+    await fetchAndStoreBrokerInquiries()
+  } finally {
+    brokerInquiriesLoaded.value = true
+  }
+}
+
+async function fetchAndStoreBrokerInquiries(): Promise<void> {
   const { data } = await fetchMyInquiries()
   allBrokerInquiries.value = data.map((item) => ({
     id: item.id, listingId: item.property_id, customerName: item.name,
@@ -25,4 +35,10 @@ export async function updateBrokerInquiryStatus(id: number, status: BrokerInquir
   } catch {
     return false
   }
+}
+
+/** Forget the previous account's inquiries when the signed-in account changes. */
+export function resetBrokerInquiries(): void {
+  allBrokerInquiries.value = []
+  brokerInquiriesLoaded.value = false
 }

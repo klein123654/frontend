@@ -26,6 +26,7 @@ import { allOwnerProperties, loadOwnerProperties } from '@/stores/ownerPropertie
 import {
   allOwnerInquiries,
   loadOwnerInquiries,
+  ownerInquiriesLoaded,
   updateInquiryStatus,
 } from '@/stores/ownerInquiries'
 
@@ -109,12 +110,15 @@ function openConversation() {
 
 const feedbackMessage = ref('')
 const feedbackIsWarning = ref(false)
+const savingStatus = ref(false)
 
 async function changeStatus(
   inquiryId: number,
   status: InquiryStatus
 ) {
-  const updated = await updateInquiryStatus(inquiryId, status)
+  savingStatus.value = true
+  feedbackMessage.value = ''
+  const updated = await updateInquiryStatus(inquiryId, status).finally(() => { savingStatus.value = false })
   feedbackMessage.value = updated ? 'Inquiry status updated successfully.' : 'Unable to update this inquiry.'
   feedbackIsWarning.value = !updated
 }
@@ -225,7 +229,9 @@ function clearFilters() {
           {{ feedbackMessage }}
         </div>
 
+        <p v-if="!ownerInquiriesLoaded" class="loading-state" role="status">Loading inquiries…</p>
         <OwnerInquiriesTable
+          v-else
           :inquiries="filteredInquiries"
           :property-title="getPropertyTitle"
           :workspace-base="workspaceBase"
@@ -247,6 +253,7 @@ function clearFilters() {
         :property-link="selectedInquiry ? `${workspaceBase}/properties/${selectedInquiry.propertyId}` : ''"
         :feedback-message="feedbackMessage"
         :feedback-is-warning="feedbackIsWarning"
+        :saving-status="savingStatus"
         @change-status="changeStatus"
         @open-conversation="openConversation"
       />

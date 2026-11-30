@@ -33,6 +33,7 @@ import {
 import {
   allOwnerProperties,
   loadOwnerProperties,
+  ownerPropertiesLoaded,
   getEditableOwnerProperty,
   deleteOwnerProperty
 } from '@/stores/ownerProperties'
@@ -250,7 +251,8 @@ const isPhone = useMediaQuery('(max-width: 650px)')
         <ListingStatusLegend />
 
         <!-- PHONES: one card per listing instead of a wide table -->
-        <ul v-if="isPhone" class="listing-cards" aria-label="Property listings">
+        <p v-if="!ownerPropertiesLoaded" class="loading-state" role="status">Loading listings…</p>
+        <ul v-else-if="isPhone" class="listing-cards" aria-label="Property listings">
           <li v-for="data in filteredProperties" :key="data.id" class="listing-card">
             <div class="property-cell">
               <img v-if="data.images.length > 0 && data.images[0]" loading="lazy" decoding="async" :src="data.images[0]" :alt="data.title" class="property-image" />

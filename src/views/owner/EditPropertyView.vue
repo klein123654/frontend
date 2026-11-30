@@ -20,6 +20,7 @@ import { clearFormDraft } from '@/composables/useFormDraft'
 import {
   getEditableOwnerProperty,
   loadOwnerProperties,
+  ownerPropertiesLoaded,
   updateOwnerProperty,
   type NewOwnerPropertyInput
 } from '@/stores/ownerProperties'
@@ -159,6 +160,8 @@ const { dialog, busy, primaryLabel, submit, primary, close } = useListingSaveDia
         />
 
       </template>
+
+      <p v-else-if="!ownerPropertiesLoaded" class="loading-state" role="status">Loading listing…</p>
 
       <!-- INVALID, MISSING, OR NON-EDITABLE LISTING -->
       <div v-else class="not-found-card">

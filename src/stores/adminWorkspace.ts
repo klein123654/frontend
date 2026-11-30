@@ -11,6 +11,8 @@ const users = ref<ManagedUser[]>([])
 const reports = ref<BugReport[]>([])
 export const adminSummary = ref<Record<string, number>>({})
 export const adminLoading = ref(false)
+/** True once the first load finished, so pages can tell "loading" from "nothing to show". */
+export const adminLoaded = ref(false)
 export const adminError = ref('')
 
 const statuses: Record<string, string> = { draft: 'Draft', pending: 'Pending', published: 'Approved', rejected: 'Rejected', active: 'Active', suspended: 'Suspended', verified: 'Verified', new: 'New', open: 'New', in_progress: 'In Progress', resolved: 'Resolved' }
@@ -64,6 +66,7 @@ export async function loadAdminWorkspace(): Promise<void> {
     adminError.value = error instanceof Error ? error.message : 'Unable to load administrator data.'
   } finally {
     adminLoading.value = false
+    adminLoaded.value = true
   }
 }
 
@@ -161,4 +164,15 @@ export async function setAdminReportStatus(id: number, status: 'New' | 'In Progr
     await setReportStatus(id, ({ New: 'open', 'In Progress': 'in_progress', Resolved: 'resolved' } as const)[status])
     const item = reports.value.find((row) => row.id === id); if (item) item.status = status; return true
   } catch (error) { adminError.value = error instanceof Error ? error.message : 'Unable to update report.'; return false }
+}
+
+/** Forget the administrator data when the signed-in account changes. */
+export function resetAdminWorkspace(): void {
+  properties.value = []
+  verifications.value = []
+  users.value = []
+  reports.value = []
+  adminSummary.value = {}
+  adminError.value = ''
+  adminLoaded.value = false
 }

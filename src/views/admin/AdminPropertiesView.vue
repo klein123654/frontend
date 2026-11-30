@@ -2,7 +2,7 @@
 import { formatPeso } from '@/utils/format'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import AdminShell from '@/components/admin/AdminShell.vue'
-import { adminListings, pendingAdminListings, reviewAdminListing, unpublishAdminListing, deleteAdminListing, loadAdminWorkspace, adminError } from '@/stores/adminWorkspace'
+import { adminListings, pendingAdminListings, reviewAdminListing, unpublishAdminListing, deleteAdminListing, loadAdminWorkspace, adminError, adminLoaded } from '@/stores/adminWorkspace'
 import type { AdminDecision } from '@/data/admin/adminTypes'
 import ListingStatusCell from '@/components/property/ListingStatusCell.vue'
 import ListingStatusLegend from '@/components/property/ListingStatusLegend.vue'
@@ -15,6 +15,8 @@ const detailsTrigger = ref<HTMLElement | null>(null)
 const note = ref('')
 const feedback = ref('')
 const deletedMessage = ref('')
+/** The action being saved, so its button shows progress and no action can be sent twice. */
+const busyAction = ref<'approve' | 'reject' | 'unpublish' | 'delete' | null>(null)
 const selected = computed(() => adminListings.value.find((item) => item.key === selectedKey.value))
 function handleDialogKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape' && selectedKey.value) {
@@ -48,21 +50,32 @@ async function closeDetails() {
 async function decide(decision: AdminDecision) {
   if (!selected.value) return
   if (decision === 'Rejected' && !note.value.trim()) { feedback.value = 'A rejection reason is required.'; return }
-  feedback.value = await reviewAdminListing(selected.value.key, decision, note.value)
-    ? `Listing ${decision.toLowerCase()}.` : 'Review could not be saved.'
+  busyAction.value = decision === 'Approved' ? 'approve' : 'reject'
+  try {
+    feedback.value = await reviewAdminListing(selected.value.key, decision, note.value)
+      ? `Listing ${decision.toLowerCase()}.` : 'Review could not be saved.'
+  } finally {
+    busyAction.value = null
+  }
 }
 async function unpublish() {
   if (!selected.value) return
   if (!note.value.trim()) { feedback.value = 'A reason is required to unpublish.'; return }
   if (!window.confirm(`Unpublish "${selected.value.title}" and return it to draft?`)) return
-  feedback.value = await unpublishAdminListing(selected.value.key, note.value)
-    ? 'Listing unpublished and returned to draft.' : 'Unpublish could not be saved.'
+  busyAction.value = 'unpublish'
+  try {
+    feedback.value = await unpublishAdminListing(selected.value.key, note.value)
+      ? 'Listing unpublished and returned to draft.' : 'Unpublish could not be saved.'
+  } finally {
+    busyAction.value = null
+  }
 }
 async function removeListing() {
   if (!selected.value) return
   const title = selected.value.title
   if (!window.confirm(`Permanently delete "${title}"? Its photos, inquiries, messages and reports will also be deleted, and the owner will be emailed. This cannot be undone.`)) return
-  const deleted = await deleteAdminListing(selected.value.key, note.value)
+  busyAction.value = 'delete'
+  const deleted = await deleteAdminListing(selected.value.key, note.value).finally(() => { busyAction.value = null })
   if (deleted) {
     await closeDetails()
     feedback.value = ''
@@ -83,7 +96,8 @@ function currency(price: number) { return price > 0 ? formatPeso(price) : 'Not s
     <ListingStatusLegend />
     <div class="admin-table-wrap"><table><thead><tr><th>Listing</th><th>Submitted By</th><th>Price</th><th>Status</th><th>Action</th></tr></thead>
     <tbody><tr v-for="item in filtered" :key="item.key"><td><strong>{{ item.title }}</strong><small>{{ item.location || 'Location not specified' }}</small></td><td>{{ item.source }}</td><td>{{ currency(item.price) }}</td><td><ListingStatusCell :listing="{ status: item.status as 'Draft' | 'Pending' | 'Approved' | 'Rejected', availability: item.availability, availabilityConfirmedAt: item.availabilityConfirmedAt }" /></td><td><button type="button" class="admin-button-secondary" :aria-label="`Review ${item.title}`" @click="select(item.key, $event)">View Details</button></td></tr></tbody></table></div>
-    <div v-if="filtered.length===0" class="admin-empty">No listings match your filters.</div>
+    <p v-if="!adminLoaded" class="loading-state" role="status">Loading listings…</p>
+    <div v-else-if="filtered.length===0" class="admin-empty">No listings match your filters.</div>
   </section>
   <Teleport to="body">
     <div v-if="selected" class="details-backdrop" @click.self="closeDetails">
@@ -92,16 +106,16 @@ function currency(price: number) { return price > 0 ? formatPeso(price) : 'Not s
         <div class="details-summary"><h3>{{ selected.title }}</h3><div class="details-meta"><div><span>Property ID</span><strong>{{ selected.id }}</strong></div><div><span>Submitted</span><strong>{{ selected.dateCreated }}</strong></div><div><span>Location</span><strong>{{ selected.location || 'Not specified' }}<template v-if="selected.barangay">, {{ selected.barangay }}</template></strong></div><div><span>Status</span><span class="admin-status" :class="selected.status.toLowerCase()">{{ selected.status }}</span></div></div><p v-if="selected.reviewNote" class="details-review-note"><strong>Previous decision note</strong>{{ selected.reviewNote }}</p></div>
         <section class="details-photos" aria-label="Listing photos"><div class="details-section-head"><h3>Listing Photos</h3><span>{{ selected.images.length }}</span></div><div v-if="selected.images.length" class="details-photo-grid"><a v-for="(image, index) in selected.images" :key="image.url" :href="image.url" target="_blank" rel="noopener noreferrer" :aria-label="`Open photo ${index + 1} for ${selected.title}`"><img loading="lazy" decoding="async" :src="image.url" :alt="image.alt" /></a></div><p v-else class="details-no-photos">No photos have been uploaded for this listing.</p></section>
         <template v-if="selected.status==='Pending'"><div class="details-fields"><div class="details-field"><label for="admin-review-note">Review Note <span>Required for rejection</span></label><textarea id="admin-review-note" v-model="note" placeholder="Add context for the decision. A reason is required to reject this listing."></textarea></div></div>
-          <div class="details-actions"><button type="button" class="admin-button-success" @click="decide('Approved')">Approve Listing</button><button type="button" class="admin-button-danger" @click="decide('Rejected')">Reject Listing</button></div></template>
+          <div class="details-actions"><button type="button" class="admin-button-success" :disabled="busyAction !== null" :aria-busy="busyAction === 'approve'" @click="decide('Approved')">{{ busyAction === 'approve' ? 'Approving…' : 'Approve Listing' }}</button><button type="button" class="admin-button-danger" :disabled="busyAction !== null" :aria-busy="busyAction === 'reject'" @click="decide('Rejected')">{{ busyAction === 'reject' ? 'Rejecting…' : 'Reject Listing' }}</button></div></template>
         <template v-else-if="selected.status==='Approved'"><div class="details-fields"><div class="details-field"><label for="admin-unpublish-note">Reason for unpublishing</label><textarea id="admin-unpublish-note" v-model="note" placeholder="Explain why this listing should be removed from public results."></textarea></div></div>
-          <div class="details-actions"><button type="button" class="admin-button-danger" @click="unpublish">Unpublish Listing</button></div></template>
+          <div class="details-actions"><button type="button" class="admin-button-danger" :disabled="busyAction !== null" :aria-busy="busyAction === 'unpublish'" @click="unpublish">{{ busyAction === 'unpublish' ? 'Unpublishing…' : 'Unpublish Listing' }}</button></div></template>
         <p v-else class="details-readonly">This listing is not awaiting review.</p>
         <div class="details-danger-zone">
           <div>
             <strong>Delete listing</strong>
             <p>Permanently removes the listing for spam or test data. Any note above is included in the email to the owner.</p>
           </div>
-          <button type="button" class="admin-button-danger" @click="removeListing">Delete Listing</button>
+          <button type="button" class="admin-button-danger" :disabled="busyAction !== null" :aria-busy="busyAction === 'delete'" @click="removeListing">{{ busyAction === 'delete' ? 'Deleting…' : 'Delete Listing' }}</button>
         </div>
         <p v-if="feedback" role="status" class="admin-feedback" :class="{error: feedback.includes('required') || feedback.includes('could not')}">{{ feedback }}</p>
       </section>

@@ -23,9 +23,15 @@ export interface NewOwnerPropertyInput {
 }
 
 export const allOwnerProperties = ref<OwnerProperty[]>([])
+/** True once the first load finished, so pages can tell "loading" from "not found". */
+export const ownerPropertiesLoaded = ref(false)
 
 export async function loadOwnerProperties(): Promise<void> {
-  allOwnerProperties.value = await fetchMyListings()
+  try {
+    allOwnerProperties.value = await fetchMyListings()
+  } finally {
+    ownerPropertiesLoaded.value = true
+  }
 }
 
 export async function addOwnerProperty(input: NewOwnerPropertyInput): Promise<OwnerProperty> {
@@ -73,4 +79,10 @@ export async function setOwnerPropertyAvailability(id: number, availability: Lis
   } catch (error) {
     return error instanceof Error ? error.message : 'Unable to update availability.'
   }
+}
+
+/** Forget the previous account's listings when the signed-in account changes. */
+export function resetOwnerProperties(): void {
+  allOwnerProperties.value = []
+  ownerPropertiesLoaded.value = false
 }

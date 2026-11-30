@@ -11,7 +11,7 @@ import ListingStatusLegend from '@/components/property/ListingStatusLegend.vue'
 import { Building2, Plus, Eye, Pencil, Search, Trash2 } from '@lucide/vue'
 import AppSidebar from '@/components/layout/AppSidebar.vue'
 import { deleteListingConfirmation } from '@/utils/listingRules'
-import { allBrokerListings, getEditableBrokerListing, loadBrokerListings, deleteBrokerListing } from '@/stores/brokerListings'
+import { allBrokerListings, brokerListingsLoaded, getEditableBrokerListing, loadBrokerListings, deleteBrokerListing } from '@/stores/brokerListings'
 import { formatBrokerPrice, type BrokerListingStatus } from '@/data/broker/brokerListings'
 import { useBrokerVerification } from '@/composables/useBrokerVerification'
 import { useMediaQuery } from '@/composables/useMediaQuery'
@@ -41,7 +41,8 @@ const filtered = computed(() => allBrokerListings.value.filter(item =>
     <div class="notice">Your PRC license and DHSUD registration must be verified and current before you can add or edit listings.</div><p v-if="message" role="status">{{ message }}</p>
     <section class="panel"><div class="panel-heading"><div><h2>Property Listings</h2><p>{{ filtered.length }} listings</p></div></div><div class="filters"><div class="search"><Search :size="17"/><InputText v-model="search" placeholder="Search listings..." aria-label="Search listings"/></div><Select v-model="statusFilter" :options="statuses" option-label="label" option-value="value" placeholder="All Statuses" class="filter"/><button class="reset" type="button" @click="search='';statusFilter=null">Reset</button></div>
     <ListingStatusLegend/>
-    <ul v-if="isPhone" class="cards" aria-label="Property listings">
+    <p v-if="!brokerListingsLoaded" class="loading-state" role="status">Loading listings…</p>
+    <ul v-else-if="isPhone" class="cards" aria-label="Property listings">
       <li v-for="data in filtered" :key="data.id" class="card">
         <div class="property"><span class="thumbnail"><img v-if="data.images[0]" loading="lazy" decoding="async" :src="data.images[0]" :alt="data.title"/><Building2 v-else :size="23"/></span><span><strong>{{ data.title }}</strong><small>{{ data.location || 'Location not specified' }}</small><small>{{ data.propertyType }} · {{ data.listingType }}</small></span></div>
         <div class="card-meta"><strong>{{ data.price>0?formatBrokerPrice(data.price):'Not specified' }}</strong><span>Created {{ data.dateCreated }}</span></div>

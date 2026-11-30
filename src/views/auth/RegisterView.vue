@@ -46,7 +46,7 @@ const showConfirmPassword = ref(false)
 const submitted = ref(false)
 const errorMessage = ref('')
 const successMessage = ref('')
-const { register } = useAuth()
+const { register, loading } = useAuth()
 
 function selectAccountType(type: AccountType) {
   form.accountType = type
@@ -376,8 +376,8 @@ async function handleRegister() {
           </div>
 
           <!-- BUTTON -->
-          <button class="submit-button" type="submit">
-            Create Account
+          <button class="submit-button" type="submit" :disabled="loading || submitted" :aria-busy="loading">
+            {{ loading ? 'Creating account…' : 'Create Account' }}
           </button>
 
           <p class="demo-notice">
@@ -723,9 +723,14 @@ async function handleRegister() {
   transition: background 0.2s;
 }
 
-.submit-button:hover {
+.submit-button:hover:not(:disabled) {
   background: #2563eb;
   border-color: #2563eb;
+}
+
+.submit-button:disabled {
+  opacity: 0.7;
+  cursor: wait;
 }
 
 button:focus-visible,

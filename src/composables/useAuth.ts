@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {
   clearSession,
   fetchCurrentUser,
@@ -10,9 +10,15 @@ import {
   registerUser,
 } from '@/services/authService'
 import type { AuthUser } from '@/types/user'
+import { resetWorkspaceStores } from '@/stores/resetWorkspaceStores'
 
 const user = ref<AuthUser | null>(getStoredUser())
 const loading = ref(false)
+
+// A different account (or signing out) must never see the previous account's workspace data.
+watch(() => user.value?.id ?? null, (nextId, previousId) => {
+  if (nextId !== previousId) resetWorkspaceStores()
+})
 
 export function useAuth() {
   const isAuthenticated = computed(() => Boolean(getToken() && user.value))

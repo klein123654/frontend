@@ -44,9 +44,18 @@ export interface AdminPublisherApplication extends BrokerCredentialRecord {
   applicant: { id: number; name: string; email: string; phone: string | null; role: string }
 }
 
+/** Safety limit: 20 pages of 100 records. Items awaiting review always come first. */
+const MAX_ADMIN_PAGES = 20
+
+/** Load every page of an admin list so no record is cut off after the first page. */
 async function list<T>(path: string): Promise<T[]> {
-  const response = await apiRequest<{ data: T[] }>(path)
-  return response.data
+  const rows: T[] = []
+  for (let page = 1; page <= MAX_ADMIN_PAGES; page++) {
+    const response = await apiRequest<{ data: T[]; meta?: { last_page: number } }>(`${path}?per_page=100&page=${page}`)
+    rows.push(...response.data)
+    if (!response.meta || page >= response.meta.last_page) break
+  }
+  return rows
 }
 export const fetchAdminProperties = () => list<AdminPropertyRecord>('admin/properties')
 
