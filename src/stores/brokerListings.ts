@@ -4,9 +4,15 @@ import type { ListingAvailability } from '@/types/property'
 import type { BrokerListing, BrokerListingInput } from '@/data/broker/brokerListings'
 
 export const allBrokerListings = ref<BrokerListing[]>([])
+/** True once the first load finished, so pages can tell "loading" from "not found". */
+export const brokerListingsLoaded = ref(false)
 
 export async function loadBrokerListings(): Promise<void> {
-  allBrokerListings.value = await fetchMyListings() as BrokerListing[]
+  try {
+    allBrokerListings.value = await fetchMyListings() as BrokerListing[]
+  } finally {
+    brokerListingsLoaded.value = true
+  }
 }
 
 export function getBrokerListing(id: number): BrokerListing | undefined {
@@ -51,4 +57,10 @@ export async function setBrokerListingAvailability(id: number, availability: Lis
   } catch (error) {
     return error instanceof Error ? error.message : 'Unable to update availability.'
   }
+}
+
+/** Forget the previous account's listings when the signed-in account changes. */
+export function resetBrokerListings(): void {
+  allBrokerListings.value = []
+  brokerListingsLoaded.value = false
 }

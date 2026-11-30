@@ -11,6 +11,7 @@ defineProps<{
   propertyLink: string
   feedbackMessage: string
   feedbackIsWarning: boolean
+  savingStatus?: boolean
 }>()
 
 const visible = defineModel<boolean>('visible', { required: true })
@@ -114,13 +115,15 @@ function onStatusSelected(inquiryId: number, value: InquiryStatus | null) {
           class="dialog-status-select"
           input-id="inquiry-status-select"
           aria-label="Change inquiry status"
+          :disabled="savingStatus"
           @update:model-value="(value) => onStatusSelected(inquiry!.id, value as InquiryStatus | null)"
         />
 
         <p class="status-help">The status helps you keep track of your inquiries. The customer can see it on their Inquiries page.</p>
 
+        <p v-if="savingStatus" class="feedback-message" role="status">Saving status…</p>
         <div
-          v-if="feedbackMessage"
+          v-else-if="feedbackMessage"
           class="feedback-message"
           :class="{ warning: feedbackIsWarning }"
           role="status"

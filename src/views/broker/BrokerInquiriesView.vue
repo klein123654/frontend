@@ -15,6 +15,7 @@ import {
   allBrokerInquiries,
   updateBrokerInquiryStatus,
   loadBrokerInquiries,
+  brokerInquiriesLoaded,
 } from '@/stores/brokerInquiries'
 import { allBrokerListings, loadBrokerListings } from '@/stores/brokerListings'
 import type { BrokerInquiry, BrokerInquiryStatus } from '@/data/broker/brokerInquiries'
@@ -26,6 +27,7 @@ const showDetails = ref(false)
 const conversationVisible = ref(false)
 const selected = ref<BrokerInquiry | null>(null)
 const feedback = ref('')
+const savingStatus = ref(false)
 onMounted(() => Promise.all([loadBrokerInquiries(), loadBrokerListings()]))
 const statusOptions: { label: string; value: BrokerInquiryStatus | null }[] = [
   { label: 'All Statuses', value: null },
@@ -67,9 +69,15 @@ function resetFilters() {
 }
 async function setStatus(value: BrokerInquiryStatus) {
   if (!current.value) return
-  feedback.value = (await updateBrokerInquiryStatus(current.value.id, value))
-    ? 'Status saved.'
-    : 'Could not save status.'
+  savingStatus.value = true
+  feedback.value = 'Saving status…'
+  try {
+    feedback.value = (await updateBrokerInquiryStatus(current.value.id, value))
+      ? 'Status saved.'
+      : 'Could not save status.'
+  } finally {
+    savingStatus.value = false
+  }
 }
 function severity(value: BrokerInquiryStatus): 'info' | 'warn' | 'success' {
   return value === 'New' ? 'info' : value === 'In Progress' ? 'warn' : 'success'
@@ -112,7 +120,8 @@ function aiPrioritySeverity(priority: BrokerInquiry['aiPriority']) {
             Reset
           </button>
         </div>
-        <ul v-if="isPhone" class="inquiry-cards" aria-label="Inquiries">
+        <p v-if="!brokerInquiriesLoaded" class="loading-state" role="status">Loading inquiries…</p>
+        <ul v-else-if="isPhone" class="inquiry-cards" aria-label="Inquiries">
           <li v-for="data in filtered" :key="data.id" class="inquiry-card">
             <strong class="inquiry-card__name">{{ data.customerName }}</strong>
             <RouterLink :to="`/broker/listings/${data.listingId}`">{{ listingTitle(data.listingId) }}</RouterLink>
@@ -205,6 +214,7 @@ function aiPrioritySeverity(priority: BrokerInquiry['aiPriority']) {
             option-label="label"
             option-value="value"
             class="status-select"
+            :disabled="savingStatus"
             @update:model-value="(value) => setStatus(value as BrokerInquiryStatus)"
           />
           <p role="status">{{ feedback }}</p>

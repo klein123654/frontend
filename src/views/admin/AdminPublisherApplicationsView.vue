@@ -11,6 +11,8 @@ const note = ref('')
 const error = ref('')
 const feedback = ref('')
 const busy = ref(false)
+const loaded = ref(false)
+const decision = ref<'approved' | 'rejected' | null>(null)
 const selected = computed(() => applications.value.find((item) => item.id === selectedId.value) || null)
 const rows = computed(() => applications.value.filter((item) => filter.value === 'all' || item.status === filter.value))
 
@@ -20,6 +22,8 @@ async function load() {
     applications.value = await fetchAdminPublisherApplications()
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : 'Unable to load publisher applications.'
+  } finally {
+    loaded.value = true
   }
 }
 
@@ -30,6 +34,7 @@ async function decide(status: 'approved' | 'rejected') {
     return
   }
   busy.value = true
+  decision.value = status
   feedback.value = ''
   try {
     const response = await reviewPublisherApplication(selected.value.id, status, note.value.trim())
@@ -40,6 +45,7 @@ async function decide(status: 'approved' | 'rejected') {
     feedback.value = cause instanceof Error ? cause.message : 'Unable to save this review.'
   } finally {
     busy.value = false
+    decision.value = null
   }
 }
 
@@ -64,12 +70,12 @@ const ownershipLabel = (value: string | null) => (value ? OWNERSHIP_LABELS[value
       <div class="admin-table-wrap"><table><thead><tr><th>Applicant</th><th>Requested access</th><th>Details</th><th>Submitted</th><th>Status</th><th></th></tr></thead><tbody>
         <tr v-for="item in rows" :key="item.id"><td><strong>{{ item.applicant.name }}</strong><small>{{ item.applicant.email }}</small></td><td>{{ item.requested_role }}</td><td>{{ item.requested_role === 'broker' ? [item.license_number, item.firm_name].filter(Boolean).join(' · ') : ownershipLabel(item.ownership_type) }}</td><td>{{ item.created_at.slice(0, 10) }}</td><td>{{ item.status }}</td><td><button class="admin-button-secondary" type="button" @click="select(item)">Review</button></td></tr>
       </tbody></table></div>
-      <div v-if="!rows.length" class="admin-empty">No account requests in this view.</div>
+      <p v-if="!loaded" class="loading-state" role="status">Loading account requests…</p><div v-else-if="!rows.length" class="admin-empty">No account requests in this view.</div>
     </section>
     <section v-if="selected" class="admin-panel review-panel" aria-label="Selected publisher application">
       <div class="admin-panel-head"><h2>Review {{ selected.requested_role }} request</h2><button class="admin-button-secondary" type="button" @click="selectedId = null">Close</button></div>
       <div class="details"><p><strong>Applicant:</strong> {{ selected.applicant.name }} ({{ selected.applicant.email }})</p><p><strong>Requested access:</strong> {{ selected.requested_role }}</p><p v-if="selected.ownership_type"><strong>Ownership type:</strong> {{ ownershipLabel(selected.ownership_type) }}</p><BrokerCredentialDetails v-if="selected.requested_role === 'broker'" :record="selected" /><p v-if="selected.requested_role === 'broker'" class="dhsud-hint">Check the PRC license and the DHSUD registration before approving. Approving records today as the DHSUD check date.</p><p v-if="selected.review_notes"><strong>Review note:</strong> {{ selected.review_notes }}</p></div>
-      <template v-if="selected.status === 'pending'"><label for="review-note">Review note <span>(required to reject)</span></label><textarea id="review-note" v-model="note" rows="3"></textarea><div class="actions"><button class="approve" type="button" :disabled="busy" @click="decide('approved')">Approve and enable workspace</button><button class="reject" type="button" :disabled="busy" @click="decide('rejected')">Reject request</button></div></template>
+      <template v-if="selected.status === 'pending'"><label for="review-note">Review note <span>(required to reject)</span></label><textarea id="review-note" v-model="note" rows="3"></textarea><div class="actions"><button class="approve" type="button" :disabled="busy" :aria-busy="decision === 'approved'" @click="decide('approved')">{{ decision === 'approved' ? 'Approving…' : 'Approve and enable workspace' }}</button><button class="reject" type="button" :disabled="busy" :aria-busy="decision === 'rejected'" @click="decide('rejected')">{{ decision === 'rejected' ? 'Rejecting…' : 'Reject request' }}</button></div></template>
       <p v-else>This request has already been reviewed.</p>
       <p v-if="feedback" role="status" class="feedback">{{ feedback }}</p>
     </section>

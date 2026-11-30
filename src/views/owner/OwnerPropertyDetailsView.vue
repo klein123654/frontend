@@ -33,6 +33,7 @@ import {
   allOwnerProperties,
   getEditableOwnerProperty,
   loadOwnerProperties,
+  ownerPropertiesLoaded,
   setOwnerPropertyAvailability
 } from '@/stores/ownerProperties'
 import ListingAvailabilityControl from '@/components/property/ListingAvailabilityControl.vue'
@@ -390,6 +391,8 @@ function handleImageError() {
         </div>
 
       </template>
+
+      <p v-else-if="!ownerPropertiesLoaded" class="loading-state" role="status">Loading listing…</p>
 
       <!-- INVALID PROPERTY ID -->
       <section

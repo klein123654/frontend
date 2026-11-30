@@ -6,6 +6,7 @@ import { useAuth } from '@/composables/useAuth'
 
 import AppNavbar from '@/components/layout/AppNavbar.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
+import NavigationProgress from '@/components/common/NavigationProgress.vue'
 import ServerWakeNotice from '@/components/common/ServerWakeNotice.vue'
 import AccountNotices from '@/components/common/AccountNotices.vue'
 import SavedNotice from '@/components/common/SavedNotice.vue'
@@ -28,6 +29,7 @@ const isDashboardRoute = computed(() =>
 </script>
 
 <template>
+  <NavigationProgress />
   <AccountNotices />
   <AppNavbar v-if="!isDashboardRoute" />
 
@@ -41,6 +43,50 @@ const isDashboardRoute = computed(() =>
 </template>
 
 <style>
+/* Shared "still loading" message: shown instead of an empty state until data arrives. */
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 32px 16px;
+  color: #475569;
+  font-size: 14px;
+}
+
+.loading-state::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 2px solid #cbd5e1;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: loading-state-spin 0.8s linear infinite;
+}
+
+@keyframes loading-state-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-state::before { animation: none; }
+}
+
+/* Buttons that are sending something show it and can't be pressed twice. */
+button[aria-busy='true'] {
+  cursor: wait;
+}
+
+.admin-button-success:disabled,
+.admin-button-danger:disabled,
+.admin-button-secondary:disabled,
+.admin-button-outline-danger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 * {
   box-sizing: border-box;
 }
