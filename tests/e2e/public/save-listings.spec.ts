@@ -155,6 +155,14 @@ for (const role of ['owner', 'broker'] as const) {
 
     await page.goto(`/${role}/sent-inquiries`)
     await expect(page.getByRole('heading', { level: 1, name: 'Inquiries I Sent' })).toBeVisible()
+    // The publisher sent this inquiry as a buyer, so they can open and reply to the conversation.
+    await page.getByRole('button', { name: 'View Conversation' }).first().click()
+    const thread = page.getByRole('dialog')
+    await expect(thread.getByRole('alert')).toHaveCount(0)
+    await thread.locator('#buyer-conversation-reply').fill('I can arrange a viewing on Friday.')
+    await thread.getByRole('button', { name: /^send$/i }).click()
+    await expect(thread.getByText('I can arrange a viewing on Friday.')).toBeVisible()
+    await thread.getByRole('button', { name: /close/i }).click()
     await page.goto(`/${role}/report-issue`)
     await expect(page.getByRole('heading', { level: 1, name: 'Report an Issue' })).toBeVisible()
     await expect(page.getByRole('navigation', { name: 'Dashboard navigation' })).toBeAttached()
