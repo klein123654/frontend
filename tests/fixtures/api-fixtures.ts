@@ -10,8 +10,8 @@ export function endpointKey(method: string, pathname: string): string {
 }
 
 const adminProperties = [
-  { ...pendingListing, owner: { name: users.owner.name, email: users.owner.email } },
-  { ...listing, owner: { name: users.owner.name, email: users.owner.email } },
+  { ...pendingListing, owner: { id: users.owner.id, name: users.owner.name, email: users.owner.email } },
+  { ...listing, owner: { id: users.owner.id, name: users.owner.name, email: users.owner.email } },
 ]
 
 const weeks = ['2026-10-05', '2026-10-12', '2026-10-19', '2026-10-26', '2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23']

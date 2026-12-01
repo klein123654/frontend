@@ -22,8 +22,8 @@ export interface AdminPropertyRecord {
   availability_confirmed_at?: string | null
   review_notes?: string | null
   images?: AdminPropertyImage[]
-  owner?: { name: string; email: string }
-  broker?: { name: string; email: string } | null
+  owner?: { id?: number; name: string; email: string }
+  broker?: { id?: number; name: string; email: string } | null
 }
 export interface AdminUserRecord {
   id: number; name: string; email: string; role: string; account_status: string; created_at: string
