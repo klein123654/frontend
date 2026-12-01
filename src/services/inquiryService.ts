@@ -69,5 +69,21 @@ export interface BackendInquiry {
   status: string
   created_at: string
   last_message_at?: string | null
-  property?: { id: number; title: string; owner_id: number; broker_id: number | null }
+  property?: {
+    id: number
+    title: string
+    owner_id: number
+    broker_id: number | null
+    /** Present on the inquirer's own inquiries: who they are talking to. */
+    owner?: { id: number; name: string } | null
+    broker?: { id: number; name: string } | null
+  }
+}
+
+/** The person an inquirer is talking to: the broker for broker listings, otherwise the owner. */
+export function inquiryPublisher(inquiry: BackendInquiry): { id: number; name: string; role: 'Broker' | 'Owner' } | null {
+  const broker = inquiry.property?.broker
+  if (broker) return { ...broker, role: 'Broker' }
+  const owner = inquiry.property?.owner
+  return owner ? { ...owner, role: 'Owner' } : null
 }
