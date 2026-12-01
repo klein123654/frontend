@@ -30,7 +30,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => window.removeEventListener('keydown', handleDialogKeydown))
 const filtered = computed(() => adminListings.value.filter((item) => {
-  const matches = !query.value.trim() || [item.title, item.location, item.barangay, item.source]
+  const matches = !query.value.trim() || [item.title, item.location, item.barangay, item.source, item.publisherName, item.publisherEmail]
     .some((part) => part.toLowerCase().includes(query.value.trim().toLowerCase()))
   return matches && (statusFilter.value === 'All' || item.status === statusFilter.value)
 }))
@@ -92,10 +92,10 @@ function currency(price: number) { return price > 0 ? formatPeso(price) : 'Not s
   <div v-if="deletedMessage" class="admin-notice admin-notice-success" role="status">{{ deletedMessage }}</div>
   <div class="admin-stats"><div class="admin-stat"><span>All Listings</span><strong>{{ adminListings.length }}</strong></div><div class="admin-stat"><span>Awaiting Review</span><strong>{{ pendingAdminListings.length }}</strong></div></div>
   <section class="admin-panel"><div class="admin-panel-head"><h2>Listing Review Queue</h2><span class="admin-count">{{ filtered.length }} records</span></div>
-    <div class="admin-filters"><input v-model="query" aria-label="Search property approvals" placeholder="Search properties..."/><select v-model="statusFilter" aria-label="Filter property status"><option>All</option><option>Pending</option><option>Approved</option><option>Rejected</option><option>Draft</option></select></div>
+    <div class="admin-filters"><input v-model="query" aria-label="Search property approvals" placeholder="Search by title, location or publisher..."/><select v-model="statusFilter" aria-label="Filter property status"><option>All</option><option>Pending</option><option>Approved</option><option>Rejected</option><option>Draft</option></select></div>
     <ListingStatusLegend />
     <div class="admin-table-wrap"><table><thead><tr><th>Listing</th><th>Submitted By</th><th>Price</th><th>Status</th><th>Action</th></tr></thead>
-    <tbody><tr v-for="item in filtered" :key="item.key"><td><strong>{{ item.title }}</strong><small>{{ item.location || 'Location not specified' }}</small></td><td>{{ item.source }}</td><td>{{ currency(item.price) }}</td><td><ListingStatusCell :listing="{ status: item.status as 'Draft' | 'Pending' | 'Approved' | 'Rejected', availability: item.availability, availabilityConfirmedAt: item.availabilityConfirmedAt }" /></td><td><button type="button" class="admin-button-secondary" :aria-label="`Review ${item.title}`" @click="select(item.key, $event)">View Details</button></td></tr></tbody></table></div>
+    <tbody><tr v-for="item in filtered" :key="item.key"><td><strong>{{ item.title }}</strong><small>{{ item.location || 'Location not specified' }}</small></td><td><strong>{{ item.publisherName }}</strong><small>{{ item.source }}<template v-if="item.publisherEmail"> · {{ item.publisherEmail }}</template></small></td><td>{{ currency(item.price) }}</td><td><ListingStatusCell :listing="{ status: item.status as 'Draft' | 'Pending' | 'Approved' | 'Rejected', availability: item.availability, availabilityConfirmedAt: item.availabilityConfirmedAt }" /></td><td><button type="button" class="admin-button-secondary" :aria-label="`Review ${item.title}`" @click="select(item.key, $event)">View Details</button></td></tr></tbody></table></div>
     <p v-if="!adminLoaded" class="loading-state" role="status">Loading listings…</p>
     <div v-else-if="filtered.length===0" class="admin-empty">No listings match your filters.</div>
   </section>
@@ -103,7 +103,7 @@ function currency(price: number) { return price > 0 ? formatPeso(price) : 'Not s
     <div v-if="selected" class="details-backdrop" @click.self="closeDetails">
       <section ref="detailsPanel" class="details-dialog" role="dialog" aria-modal="true" aria-labelledby="listing-details-title" tabindex="-1">
         <div class="details-header"><div><span class="details-eyebrow">{{ selected.source }} LISTING</span><h2 id="listing-details-title">Listing Details</h2></div><button type="button" class="details-close" aria-label="Close listing details" @click="closeDetails">&times;</button></div>
-        <div class="details-summary"><h3>{{ selected.title }}</h3><div class="details-meta"><div><span>Property ID</span><strong>{{ selected.id }}</strong></div><div><span>Submitted</span><strong>{{ selected.dateCreated }}</strong></div><div><span>Location</span><strong>{{ selected.location || 'Not specified' }}<template v-if="selected.barangay">, {{ selected.barangay }}</template></strong></div><div><span>Status</span><span class="admin-status" :class="selected.status.toLowerCase()">{{ selected.status }}</span></div></div><p v-if="selected.reviewNote" class="details-review-note"><strong>Previous decision note</strong>{{ selected.reviewNote }}</p></div>
+        <div class="details-summary"><h3>{{ selected.title }}</h3><div class="details-meta"><div><span>Property ID</span><strong>{{ selected.id }}</strong></div><div class="details-publisher" data-testid="listing-publisher"><span>Submitted by</span><strong>{{ selected.publisherName }}</strong><small>{{ selected.source }}<template v-if="selected.publisherEmail"> · <a :href="`mailto:${selected.publisherEmail}`">{{ selected.publisherEmail }}</a></template></small></div><div><span>Submitted</span><strong>{{ selected.dateCreated }}</strong></div><div><span>Location</span><strong>{{ selected.location || 'Not specified' }}<template v-if="selected.barangay">, {{ selected.barangay }}</template></strong></div><div><span>Status</span><span class="admin-status" :class="selected.status.toLowerCase()">{{ selected.status }}</span></div></div><p v-if="selected.reviewNote" class="details-review-note"><strong>Previous decision note</strong>{{ selected.reviewNote }}</p></div>
         <section class="details-photos" aria-label="Listing photos"><div class="details-section-head"><h3>Listing Photos</h3><span>{{ selected.images.length }}</span></div><div v-if="selected.images.length" class="details-photo-grid"><a v-for="(image, index) in selected.images" :key="image.url" :href="image.url" target="_blank" rel="noopener noreferrer" :aria-label="`Open photo ${index + 1} for ${selected.title}`"><img loading="lazy" decoding="async" :src="image.url" :alt="image.alt" /></a></div><p v-else class="details-no-photos">No photos have been uploaded for this listing.</p></section>
         <template v-if="selected.status==='Pending'"><div class="details-fields"><div class="details-field"><label for="admin-review-note">Review Note <span>Required for rejection</span></label><textarea id="admin-review-note" v-model="note" placeholder="Add context for the decision. A reason is required to reject this listing."></textarea></div></div>
           <div class="details-actions"><button type="button" class="admin-button-success" :disabled="busyAction !== null" :aria-busy="busyAction === 'approve'" @click="decide('Approved')">{{ busyAction === 'approve' ? 'Approving…' : 'Approve Listing' }}</button><button type="button" class="admin-button-danger" :disabled="busyAction !== null" :aria-busy="busyAction === 'reject'" @click="decide('Rejected')">{{ busyAction === 'reject' ? 'Rejecting…' : 'Reject Listing' }}</button></div></template>
@@ -221,6 +221,20 @@ function currency(price: number) { return price > 0 ? formatPeso(price) : 'Not s
   color: #5e6d82;
   font-size: 11px;
   font-weight: 700;
+}
+
+.details-meta > .details-publisher {
+  grid-column: 1 / -1;
+}
+
+.details-publisher small {
+  color: #475569;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.details-publisher a {
+  color: #2563eb;
 }
 
 .details-meta strong {

@@ -15,6 +15,10 @@ export interface ReviewRecord {
 export interface AdminListing {
   key: string
   source: 'Owner' | 'Broker'
+  /** The account that submitted the listing (the broker for broker listings). */
+  publisherName: string
+  publisherEmail: string
+  publisherId: number | null
   id: number
   title: string
   location: string

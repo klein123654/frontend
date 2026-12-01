@@ -35,8 +35,10 @@ export async function loadAdminWorkspace(): Promise<void> {
     ])
     properties.value = propertyRows.map((item) => {
       const source = item.broker ? 'Broker' as const : 'Owner' as const
+      const publisher = item.broker ?? item.owner
       return {
         key: `${source.toLowerCase()}-${item.id}`, source, id: item.id,
+        publisherName: publisher?.name ?? 'Unknown account', publisherEmail: publisher?.email ?? '', publisherId: publisher?.id ?? null,
         title: item.title, location: [item.address_line, item.city, item.province].filter(Boolean).join(', '),
         barangay: item.barangay ?? '', price: Number(item.price), dateCreated: item.created_at.slice(0, 10),
         sourceStatus: titleCase(item.status), status: titleCase(item.status), reviewNote: item.review_notes ?? '',

@@ -46,6 +46,31 @@ test('admin can search, filter, inspect, and approve a property listing', async 
   expect(decisionSent).toBe(true)
 })
 
+test('admin sees who submitted each listing and can search by publisher', async ({ page }) => {
+  const brokered = { ...pendingListing, id: 109, title: 'Brokered Warehouse Bay', owner: { id: users.broker.id, name: users.broker.name, email: users.broker.email }, broker: { id: users.broker.id, name: users.broker.name, email: users.broker.email } }
+  await openAdmin(page, '/admin/properties', {
+    'GET admin/properties': { scenario: 'success', body: { data: [
+      { ...pendingListing, owner: { id: users.owner.id, name: users.owner.name, email: users.owner.email } },
+      brokered,
+    ] } },
+  })
+  const ownerRow = page.getByRole('row').filter({ hasText: pendingListing.title })
+  await expect(ownerRow).toContainText(users.owner.name)
+  await expect(ownerRow).toContainText(`Owner · ${users.owner.email}`)
+  await expect(page.getByRole('row').filter({ hasText: brokered.title })).toContainText(`Broker · ${users.broker.email}`)
+
+  const properties = new AdminPropertiesPage(page)
+  await properties.searchInput.fill(users.broker.name)
+  await expect(page.getByRole('button', { name: `Review ${brokered.title}` })).toBeVisible()
+  await expect(page.getByRole('button', { name: `Review ${pendingListing.title}` })).toHaveCount(0)
+
+  await properties.review(brokered.title)
+  const publisher = page.getByTestId('listing-publisher')
+  await expect(publisher).toContainText('Submitted by')
+  await expect(publisher).toContainText(users.broker.name)
+  await expect(publisher.getByRole('link', { name: users.broker.email })).toHaveAttribute('href', `mailto:${users.broker.email}`)
+})
+
 test('admin can permanently delete any listing', async ({ page }) => {
   let deleteSent = false
   await openAdmin(page, '/admin/properties')
