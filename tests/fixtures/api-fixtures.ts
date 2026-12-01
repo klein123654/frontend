@@ -71,7 +71,8 @@ export function defaultApiResponse(path: string, method: string, role?: AppRole)
     return { data: records, meta: { current_page: 1, last_page: 1, total: records.length } }
   }
   if (key === 'GET my/saved-properties') return { data: [listing], meta: { current_page: 1, last_page: 1, total: 1 } }
-  if (key === 'GET my/inquiries' || key === 'GET my/inquiries/sent') return { data: [inquiry] }
+  if (key === 'GET my/inquiries') return { data: [inquiry] }
+  if (key === 'GET my/inquiries/sent') return { data: [{ ...inquiry, property: { id: listing.id, title: listing.title, owner_id: users.owner.id, broker_id: null, owner: { id: users.owner.id, name: users.owner.name }, broker: null } }] }
   if (key === `GET inquiries/${inquiry.id}/messages`) return { data: [inquiryMessage] }
   if (key === 'GET broker/verification') return {
     data: role === 'broker' ? { ...verification, status: 'verified' } : verification,

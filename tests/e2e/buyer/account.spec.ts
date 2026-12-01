@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { installApiMocks } from '../../helpers/api-mocks'
 import { seedAuthenticatedRole } from '../../helpers/auth'
 import { waitForRouteReady } from '../../helpers/route-smoke'
-import { inquiry, inquiryMessage, listing } from '../../fixtures/test-data'
+import { inquiry, inquiryMessage, listing, users } from '../../fixtures/test-data'
 import { BuyerInquiriesPage } from '../../pages/buyer-inquiries.page'
 import { BuyerSavedPropertiesPage } from '../../pages/buyer-saved-properties.page'
 
@@ -52,7 +52,10 @@ test('buyer can view an inquiry status and reply in its conversation', async ({ 
     await waitForRouteReady(page, 'My Inquiries')
   await expect(page.getByText('in progress')).toBeVisible()
   await expect(page.getByText(listing.title)).toBeVisible()
+  await expect(page.getByTestId('inquiry-publisher')).toHaveText(`To: ${users.owner.name} · Property owner`)
+  await expect(page.getByTestId('inquiry-publisher').getByRole('link', { name: users.owner.name })).toHaveAttribute('href', `/publishers/${users.owner.id}`)
   await inquiries.conversationButtons.click()
+  await expect(page.getByTestId('thread-publisher')).toHaveText(`Conversation with ${users.owner.name} · Property owner`)
   await expect(page.getByRole('dialog').getByText(inquiry.message)).toBeVisible()
   await page.locator('#buyer-conversation-reply').fill('Thank you for the update.')
   await page.getByRole('button', { name: /^send$/i }).click()
